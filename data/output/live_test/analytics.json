@@ -1,0 +1,1398 @@
+{
+  "frame": 28,
+  "people_count": 40,
+  "unique_tracks": 42,
+  "max_people": 41,
+  "average_people": 39.13,
+  "entries": 42,
+  "exits": 0,
+  "occupancy": "HIGH",
+  "crowd_trend": "STABLE",
+  "tracks": [
+    {
+      "track_id": 1,
+      "confidence": 0.6754164099693298,
+      "bbox": [
+        80.862548828125,
+        829.9235229492188,
+        189.70526123046875,
+        1003.9357299804688
+      ],
+      "center": [
+        135.28390502929688,
+        916.9296264648438
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 1.582,
+      "velocity": [
+        1.214,
+        1.014
+      ],
+      "direction_deg": -39.88,
+      "direction": "SE",
+      "is_stationary": false,
+      "zone_ids": [
+        "left"
+      ]
+    },
+    {
+      "track_id": 2,
+      "confidence": 0.9153951406478882,
+      "bbox": [
+        1089.3360595703125,
+        783.6174926757812,
+        1215.06640625,
+        988.0360107421875
+      ],
+      "center": [
+        1152.2012329101562,
+        885.8267517089844
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 5.972,
+      "velocity": [
+        -1.72,
+        -5.718
+      ],
+      "direction_deg": 106.74,
+      "direction": "N",
+      "is_stationary": false,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 3,
+      "confidence": 0.8739941120147705,
+      "bbox": [
+        228.9059600830078,
+        527.1580200195312,
+        303.0097351074219,
+        707.55224609375
+      ],
+      "center": [
+        265.95784759521484,
+        617.3551330566406
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 3.621,
+      "velocity": [
+        -1.294,
+        3.382
+      ],
+      "direction_deg": -110.94,
+      "direction": "S",
+      "is_stationary": false,
+      "zone_ids": [
+        "left"
+      ]
+    },
+    {
+      "track_id": 4,
+      "confidence": 0.8688867688179016,
+      "bbox": [
+        676.3280029296875,
+        513.2188110351562,
+        747.330078125,
+        695.2430419921875
+      ],
+      "center": [
+        711.8290405273438,
+        604.2309265136719
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 5.258,
+      "velocity": [
+        -0.044,
+        -5.257
+      ],
+      "direction_deg": 90.48,
+      "direction": "N",
+      "is_stationary": false,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 5,
+      "confidence": 0.8436853289604187,
+      "bbox": [
+        1495.739013671875,
+        406.0523681640625,
+        1566.5223388671875,
+        569.3070678710938
+      ],
+      "center": [
+        1531.1306762695312,
+        487.6797180175781
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 3.793,
+      "velocity": [
+        1.785,
+        3.347
+      ],
+      "direction_deg": -61.94,
+      "direction": "SE",
+      "is_stationary": false,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 6,
+      "confidence": 0.8299809098243713,
+      "bbox": [
+        1504.327392578125,
+        565.7420043945312,
+        1588.3555908203125,
+        744.9140625
+      ],
+      "center": [
+        1546.3414916992188,
+        655.3280334472656
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 3.949,
+      "velocity": [
+        1.59,
+        3.614
+      ],
+      "direction_deg": -66.25,
+      "direction": "SE",
+      "is_stationary": false,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 7,
+      "confidence": 0.8024325966835022,
+      "bbox": [
+        1302.93310546875,
+        708.3716430664062,
+        1396.556884765625,
+        869.5494995117188
+      ],
+      "center": [
+        1349.7449951171875,
+        788.9605712890625
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 5.555,
+      "velocity": [
+        -5.513,
+        -0.687
+      ],
+      "direction_deg": 172.9,
+      "direction": "W",
+      "is_stationary": false,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 8,
+      "confidence": 0.7467692494392395,
+      "bbox": [
+        1807.348876953125,
+        188.06240844726562,
+        1868.4564208984375,
+        321.6813659667969
+      ],
+      "center": [
+        1837.9026489257812,
+        254.87188720703125
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 1.826,
+      "velocity": [
+        0.472,
+        1.764
+      ],
+      "direction_deg": -75.03,
+      "direction": "S",
+      "is_stationary": false,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 9,
+      "confidence": 0.7900917530059814,
+      "bbox": [
+        1678.8946533203125,
+        34.95354080200195,
+        1736.7801513671875,
+        162.76930236816406
+      ],
+      "center": [
+        1707.83740234375,
+        98.86142158508301
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.925,
+      "velocity": [
+        -0.034,
+        0.924
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 10,
+      "confidence": 0.6776316165924072,
+      "bbox": [
+        574.17431640625,
+        320.9729919433594,
+        636.4984130859375,
+        461.0475769042969
+      ],
+      "center": [
+        605.3363647460938,
+        391.0102844238281
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 2.165,
+      "velocity": [
+        0.353,
+        2.136
+      ],
+      "direction_deg": -80.63,
+      "direction": "S",
+      "is_stationary": false,
+      "zone_ids": [
+        "left"
+      ]
+    },
+    {
+      "track_id": 11,
+      "confidence": 0.7911549210548401,
+      "bbox": [
+        924.0699462890625,
+        217.29183959960938,
+        984.404052734375,
+        357.8008728027344
+      ],
+      "center": [
+        954.2369995117188,
+        287.5463562011719
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 1.711,
+      "velocity": [
+        0.162,
+        1.703
+      ],
+      "direction_deg": -84.55,
+      "direction": "S",
+      "is_stationary": false,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 12,
+      "confidence": 0.6961201429367065,
+      "bbox": [
+        1198.8704833984375,
+        75.34162139892578,
+        1245.875732421875,
+        207.0101776123047
+      ],
+      "center": [
+        1222.3731079101562,
+        141.17589950561523
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 1.974,
+      "velocity": [
+        -0.508,
+        -1.908
+      ],
+      "direction_deg": 104.9,
+      "direction": "N",
+      "is_stationary": false,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 13,
+      "confidence": 0.8080688714981079,
+      "bbox": [
+        755.3208618164062,
+        357.39312744140625,
+        816.7838745117188,
+        513.5502319335938
+      ],
+      "center": [
+        786.0523681640625,
+        435.4716796875
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 3.654,
+      "velocity": [
+        0.023,
+        -3.654
+      ],
+      "direction_deg": 89.63,
+      "direction": "N",
+      "is_stationary": false,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 14,
+      "confidence": 0.7035720944404602,
+      "bbox": [
+        1166.770751953125,
+        96.97341918945312,
+        1211.1239013671875,
+        224.45497131347656
+      ],
+      "center": [
+        1188.9473266601562,
+        160.71419525146484
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 1.905,
+      "velocity": [
+        -0.5,
+        -1.838
+      ],
+      "direction_deg": 105.23,
+      "direction": "N",
+      "is_stationary": false,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 15,
+      "confidence": 0.7222813367843628,
+      "bbox": [
+        699.2872924804688,
+        166.07757568359375,
+        756.8590087890625,
+        304.0484313964844
+      ],
+      "center": [
+        728.0731506347656,
+        235.06300354003906
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 2.856,
+      "velocity": [
+        -0.673,
+        -2.776
+      ],
+      "direction_deg": 103.63,
+      "direction": "N",
+      "is_stationary": false,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 16,
+      "confidence": 0.6641008257865906,
+      "bbox": [
+        277.14825439453125,
+        0.0,
+        337.1267395019531,
+        108.7759017944336
+      ],
+      "center": [
+        307.1374969482422,
+        54.3879508972168
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 2.921,
+      "velocity": [
+        2.422,
+        -1.632
+      ],
+      "direction_deg": 33.97,
+      "direction": "NE",
+      "is_stationary": false,
+      "zone_ids": [
+        "left"
+      ]
+    },
+    {
+      "track_id": 17,
+      "confidence": 0.5402321815490723,
+      "bbox": [
+        921.0527954101562,
+        60.89522933959961,
+        956.5881958007812,
+        166.60284423828125
+      ],
+      "center": [
+        938.8204956054688,
+        113.74903678894043
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 1.408,
+      "velocity": [
+        0.763,
+        -1.183
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 18,
+      "confidence": 0.8101546168327332,
+      "bbox": [
+        844.1096801757812,
+        54.1231689453125,
+        886.2119140625,
+        186.4104461669922
+      ],
+      "center": [
+        865.1607971191406,
+        120.26680755615234
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.418,
+      "velocity": [
+        -0.277,
+        -0.313
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 19,
+      "confidence": 0.625661313533783,
+      "bbox": [
+        1591.512939453125,
+        26.244319915771484,
+        1628.8782958984375,
+        128.37063598632812
+      ],
+      "center": [
+        1610.1956176757812,
+        77.3074779510498
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.258,
+      "velocity": [
+        -0.023,
+        0.257
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 20,
+      "confidence": 0.7456029057502747,
+      "bbox": [
+        793.6063842773438,
+        52.83229064941406,
+        834.6874389648438,
+        181.52174377441406
+      ],
+      "center": [
+        814.1469116210938,
+        117.17701721191406
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 1.022,
+      "velocity": [
+        -0.21,
+        -1.0
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 21,
+      "confidence": 0.742294430732727,
+      "bbox": [
+        1622.1346435546875,
+        21.47699546813965,
+        1667.544921875,
+        135.0247802734375
+      ],
+      "center": [
+        1644.8397827148438,
+        78.25088787078857
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.605,
+      "velocity": [
+        0.397,
+        0.456
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 22,
+      "confidence": 0.7671622633934021,
+      "bbox": [
+        987.4779663085938,
+        136.64837646484375,
+        1045.5328369140625,
+        275.1580810546875
+      ],
+      "center": [
+        1016.5054016113281,
+        205.90322875976562
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 1.353,
+      "velocity": [
+        0.124,
+        1.347
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 23,
+      "confidence": 0.8230066299438477,
+      "bbox": [
+        1093.425537109375,
+        79.54401397705078,
+        1138.6280517578125,
+        186.87171936035156
+      ],
+      "center": [
+        1116.0267944335938,
+        133.20786666870117
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 1.42,
+      "velocity": [
+        0.204,
+        1.405
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 24,
+      "confidence": 0.5746620893478394,
+      "bbox": [
+        394.7153625488281,
+        0.0,
+        434.2904357910156,
+        87.45703125
+      ],
+      "center": [
+        414.5028991699219,
+        43.728515625
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 1.28,
+      "velocity": [
+        0.815,
+        -0.987
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "left"
+      ]
+    },
+    {
+      "track_id": 25,
+      "confidence": 0.6003442406654358,
+      "bbox": [
+        1378.2236328125,
+        2.1657562255859375,
+        1427.564453125,
+        174.26170349121094
+      ],
+      "center": [
+        1402.89404296875,
+        88.21372985839844
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.809,
+      "velocity": [
+        -0.809,
+        -0.006
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 26,
+      "confidence": 0.1912127584218979,
+      "bbox": [
+        184.39120483398438,
+        0.0,
+        200.52467346191406,
+        19.809894561767578
+      ],
+      "center": [
+        192.45793914794922,
+        9.904947280883789
+      ],
+      "age": 21,
+      "last_seen_frame": 20,
+      "first_seen_frame": 0,
+      "active": false,
+      "speed_px_per_frame": 1.249,
+      "velocity": [
+        0.963,
+        -0.796
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": []
+    },
+    {
+      "track_id": 27,
+      "confidence": 0.19661462306976318,
+      "bbox": [
+        727.2752685546875,
+        0.0,
+        761.312744140625,
+        57.72643280029297
+      ],
+      "center": [
+        744.2940063476562,
+        28.863216400146484
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.859,
+      "velocity": [
+        -0.094,
+        -0.854
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 28,
+      "confidence": 0.6456987261772156,
+      "bbox": [
+        339.1461181640625,
+        484.1058654785156,
+        394.59918212890625,
+        634.3883056640625
+      ],
+      "center": [
+        366.8726501464844,
+        559.2470855712891
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.63,
+      "velocity": [
+        -0.26,
+        -0.574
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "left"
+      ]
+    },
+    {
+      "track_id": 29,
+      "confidence": 0.641704797744751,
+      "bbox": [
+        378.4985656738281,
+        497.0853271484375,
+        449.6837158203125,
+        659.8062133789062
+      ],
+      "center": [
+        414.0911407470703,
+        578.4457702636719
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.533,
+      "velocity": [
+        -0.418,
+        -0.331
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "left"
+      ]
+    },
+    {
+      "track_id": 30,
+      "confidence": 0.5883854031562805,
+      "bbox": [
+        88.32134246826172,
+        122.5866928100586,
+        137.04246520996094,
+        241.9820098876953
+      ],
+      "center": [
+        112.68190383911133,
+        182.28435134887695
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.508,
+      "velocity": [
+        -0.331,
+        -0.386
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "left"
+      ]
+    },
+    {
+      "track_id": 31,
+      "confidence": 0.16181516647338867,
+      "bbox": [
+        1816.4263916015625,
+        0.0,
+        1844.5198974609375,
+        42.843753814697266
+      ],
+      "center": [
+        1830.47314453125,
+        21.421876907348633
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.372,
+      "velocity": [
+        -0.349,
+        -0.13
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 32,
+      "confidence": 0.6299443244934082,
+      "bbox": [
+        571.3307495117188,
+        237.60601806640625,
+        627.271240234375,
+        341.5203857421875
+      ],
+      "center": [
+        599.3009948730469,
+        289.5632019042969
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 1.643,
+      "velocity": [
+        -0.101,
+        1.64
+      ],
+      "direction_deg": -93.53,
+      "direction": "S",
+      "is_stationary": false,
+      "zone_ids": [
+        "left"
+      ]
+    },
+    {
+      "track_id": 33,
+      "confidence": 0.5242195725440979,
+      "bbox": [
+        1295.6397705078125,
+        0.0,
+        1337.25537109375,
+        97.20001983642578
+      ],
+      "center": [
+        1316.4475708007812,
+        48.60000991821289
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.471,
+      "velocity": [
+        -0.377,
+        -0.283
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 34,
+      "confidence": 0.6529268026351929,
+      "bbox": [
+        1142.8162841796875,
+        420.3727111816406,
+        1210.886474609375,
+        559.9849853515625
+      ],
+      "center": [
+        1176.8513793945312,
+        490.17884826660156
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 3.266,
+      "velocity": [
+        -0.146,
+        -3.262
+      ],
+      "direction_deg": 92.56,
+      "direction": "N",
+      "is_stationary": false,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 35,
+      "confidence": 0.19136296212673187,
+      "bbox": [
+        1737.8134765625,
+        113.80326080322266,
+        1796.5567626953125,
+        247.1455535888672
+      ],
+      "center": [
+        1767.1851196289062,
+        180.47440719604492
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.669,
+      "velocity": [
+        0.272,
+        0.611
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 36,
+      "confidence": 0.6826027631759644,
+      "bbox": [
+        1703.0662841796875,
+        112.0044174194336,
+        1812.5340576171875,
+        341.9374084472656
+      ],
+      "center": [
+        1757.8001708984375,
+        226.9709129333496
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.945,
+      "velocity": [
+        0.753,
+        0.571
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 37,
+      "confidence": 0.1911763697862625,
+      "bbox": [
+        448.0737609863281,
+        498.47418212890625,
+        509.6184997558594,
+        633.3050537109375
+      ],
+      "center": [
+        478.84613037109375,
+        565.8896179199219
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.742,
+      "velocity": [
+        -0.49,
+        -0.558
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "left"
+      ]
+    },
+    {
+      "track_id": 38,
+      "confidence": 0.5334029793739319,
+      "bbox": [
+        1892.048095703125,
+        117.07825469970703,
+        1917.633056640625,
+        224.6947479248047
+      ],
+      "center": [
+        1904.840576171875,
+        170.88650131225586
+      ],
+      "age": 29,
+      "last_seen_frame": 28,
+      "first_seen_frame": 0,
+      "active": true,
+      "speed_px_per_frame": 0.888,
+      "velocity": [
+        -0.231,
+        0.857
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 40,
+      "confidence": 0.18786145746707916,
+      "bbox": [
+        281.9024963378906,
+        0.0,
+        321.37799072265625,
+        19.75318145751953
+      ],
+      "center": [
+        301.64024353027344,
+        9.876590728759766
+      ],
+      "age": 13,
+      "last_seen_frame": 16,
+      "first_seen_frame": 4,
+      "active": false,
+      "speed_px_per_frame": 0.635,
+      "velocity": [
+        -0.622,
+        0.129
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": []
+    },
+    {
+      "track_id": 41,
+      "confidence": 0.8473991751670837,
+      "bbox": [
+        1788.165771484375,
+        580.2095947265625,
+        1867.673583984375,
+        768.53662109375
+      ],
+      "center": [
+        1827.919677734375,
+        674.3731079101562
+      ],
+      "age": 21,
+      "last_seen_frame": 28,
+      "first_seen_frame": 8,
+      "active": true,
+      "speed_px_per_frame": 5.491,
+      "velocity": [
+        -3.62,
+        -4.129
+      ],
+      "direction_deg": 131.25,
+      "direction": "NW",
+      "is_stationary": false,
+      "zone_ids": [
+        "right"
+      ]
+    },
+    {
+      "track_id": 42,
+      "confidence": 0.18275834619998932,
+      "bbox": [
+        915.686279296875,
+        0.0,
+        946.8739013671875,
+        71.23619079589844
+      ],
+      "center": [
+        931.2800903320312,
+        35.61809539794922
+      ],
+      "age": 17,
+      "last_seen_frame": 28,
+      "first_seen_frame": 12,
+      "active": true,
+      "speed_px_per_frame": 0.377,
+      "velocity": [
+        0.265,
+        -0.268
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "center"
+      ]
+    },
+    {
+      "track_id": 44,
+      "confidence": 0.4385240077972412,
+      "bbox": [
+        1714.4700927734375,
+        193.98776245117188,
+        1780.2720947265625,
+        338.8811950683594
+      ],
+      "center": [
+        1747.37109375,
+        266.4344787597656
+      ],
+      "age": 11,
+      "last_seen_frame": 28,
+      "first_seen_frame": 18,
+      "active": true,
+      "speed_px_per_frame": 1.152,
+      "velocity": [
+        0.924,
+        0.689
+      ],
+      "direction_deg": 0.0,
+      "direction": "STATIONARY",
+      "is_stationary": true,
+      "zone_ids": [
+        "right"
+      ]
+    }
+  ],
+  "frames_processed": 15,
+  "unique_track_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    40,
+    41,
+    42,
+    44
+  ],
+  "zones": [
+    {
+      "zone_id": "left",
+      "name": "Left",
+      "people_count": 10,
+      "track_ids": [
+        1,
+        3,
+        10,
+        16,
+        24,
+        28,
+        29,
+        30,
+        32,
+        37
+      ],
+      "relative_density": 0.833,
+      "occupancy": "HIGH",
+      "average_speed_px_per_frame": 1.563,
+      "dominant_direction": "S",
+      "stationary_percentage": 50.0,
+      "capacity": 12
+    },
+    {
+      "zone_id": "center",
+      "name": "Center",
+      "people_count": 15,
+      "track_ids": [
+        2,
+        4,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        20,
+        22,
+        23,
+        27,
+        34,
+        42
+      ],
+      "relative_density": 1.0,
+      "occupancy": "HIGH",
+      "average_speed_px_per_frame": 2.23,
+      "dominant_direction": "N",
+      "stationary_percentage": 46.67,
+      "capacity": 15
+    },
+    {
+      "zone_id": "right",
+      "name": "Right",
+      "people_count": 15,
+      "track_ids": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        19,
+        21,
+        25,
+        31,
+        33,
+        35,
+        36,
+        38,
+        41,
+        44
+      ],
+      "relative_density": 1.0,
+      "occupancy": "HIGH",
+      "average_speed_px_per_frame": 1.847,
+      "dominant_direction": "SE",
+      "stationary_percentage": 66.67,
+      "capacity": 12
+    }
+  ],
+  "unassigned_track_ids": [],
+  "bottlenecks": [
+    {
+      "zone_id": "left",
+      "name": "Left",
+      "bottleneck": false,
+      "bottleneck_score": 0.35,
+      "bottleneck_reasons": [
+        "HIGH_DENSITY"
+      ],
+      "people_count": 10,
+      "occupancy": "HIGH",
+      "average_speed_px_per_frame": 1.563,
+      "dominant_direction": "S",
+      "capacity": 12
+    },
+    {
+      "zone_id": "center",
+      "name": "Center",
+      "bottleneck": false,
+      "bottleneck_score": 0.35,
+      "bottleneck_reasons": [
+        "HIGH_DENSITY"
+      ],
+      "people_count": 15,
+      "occupancy": "HIGH",
+      "average_speed_px_per_frame": 2.23,
+      "dominant_direction": "N",
+      "capacity": 15
+    },
+    {
+      "zone_id": "right",
+      "name": "Right",
+      "bottleneck": false,
+      "bottleneck_score": 0.35,
+      "bottleneck_reasons": [
+        "HIGH_DENSITY"
+      ],
+      "people_count": 15,
+      "occupancy": "HIGH",
+      "average_speed_px_per_frame": 1.847,
+      "dominant_direction": "SE",
+      "capacity": 12
+    }
+  ]
+}
