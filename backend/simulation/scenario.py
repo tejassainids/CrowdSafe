@@ -26,6 +26,11 @@ def build_default_scenario() -> Venue:
             position=(35.0, 25.0),
             spawn_rate_schedule=[(0.0, 2.0), (60.0, 3.0)],
         ),
+        "gate_c": Gate(
+            id="gate_c",
+            position=(35.0, 5.0),
+            spawn_rate_schedule=[(0.0, 0.0)],  # dormant redirect waypoint in the baseline
+        ),
     }
 
     zones = {
@@ -39,4 +44,5 @@ def build_default_scenario() -> Venue:
         zones=zones,
         bottleneck_waypoint=(20.0, 15.0),
         exit_point=(20.0, 3.0),
+        alternate_exit_point=(37.0, 3.0),
     )

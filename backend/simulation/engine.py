@@ -11,6 +11,7 @@ alternate exit / intervention hooks are NOT wired in yet — that's the
 Prevention Engine's job, built on top of this once it's solid.
 """
 from dataclasses import dataclass
+import copy
 import numpy as np
 
 from .forces import goal_force, repulsion_force, clamp_speed
@@ -62,6 +63,19 @@ class Population:
         self.route_index[idx] = 0
         self.active[idx] = True
         self.n_spawned += 1
+
+    def clone(self) -> "Population":
+        """Return an independent copy suitable for a prevention-engine branch."""
+        clone = Population(max_agents=len(self.active))
+        clone.positions = self.positions.copy()
+        clone.velocities = self.velocities.copy()
+        clone.desired_speed = self.desired_speed.copy()
+        clone.waypoints = self.waypoints.copy()
+        clone.route_index = self.route_index.copy()
+        clone.active = self.active.copy()
+        clone.n_spawned = self.n_spawned
+        clone.n_exited = self.n_exited
+        return clone
 
     def _current_targets(self) -> np.ndarray:
         idx = np.arange(len(self.route_index))
@@ -138,47 +152,88 @@ def compute_zone_transitions(positions_before: np.ndarray, positions_after: np.n
     return inflow, outflow
 
 
-def run_simulation(venue: Venue, duration_s: float = 200.0, dt: float = DT, seed: int = 0):
-    """Returns (history: list[CrowdState], final_population: Population)."""
+@dataclass
+class SimulationSnapshot:
+    """All mutable simulation state needed to resume an identical future branch."""
+    timestamp: float
+    population: Population
+    venue: Venue
+    spawn_acc: dict
+    rng_state: dict
+
+    def clone(self) -> "SimulationSnapshot":
+        return SimulationSnapshot(
+            timestamp=self.timestamp,
+            population=self.population.clone(),
+            venue=copy.deepcopy(self.venue),
+            spawn_acc=self.spawn_acc.copy(),
+            rng_state=copy.deepcopy(self.rng_state),
+        )
+
+
+def create_initial_snapshot(venue: Venue, seed: int = 0) -> SimulationSnapshot:
     rng = np.random.default_rng(seed)
-    pop = Population()
+    return SimulationSnapshot(
+        timestamp=0.0,
+        population=Population(),
+        venue=copy.deepcopy(venue),
+        spawn_acc={gid: 0.0 for gid in venue.gates},
+        rng_state=copy.deepcopy(rng.bit_generator.state),
+    )
+
+
+def simulate_from_snapshot(snapshot: SimulationSnapshot, duration_s: float,
+                           dt: float = DT) -> tuple[list[CrowdState], SimulationSnapshot]:
+    """Advance an independent snapshot using its stored RNG state and return its successor."""
+    working = snapshot.clone()
+    rng = np.random.default_rng()
+    rng.bit_generator.state = copy.deepcopy(working.rng_state)
     history = []
-    spawn_acc = {gid: 0.0 for gid in venue.gates}
-    flow_entries = {zid: 0 for zid in venue.zones}
-    flow_exits = {zid: 0 for zid in venue.zones}
+    flow_entries = {zid: 0 for zid in working.venue.zones}
+    flow_exits = {zid: 0 for zid in working.venue.zones}
     elapsed_since_record = 0.0
     n_steps = int(duration_s / dt)
 
     for step_i in range(n_steps):
-        t = step_i * dt
+        t = working.timestamp + step_i * dt
 
-        for gid, gate in venue.gates.items():
+        for gid, gate in working.venue.gates.items():
             rate = gate.current_rate(t)
-            spawn_acc[gid] += rate * dt
-            while spawn_acc[gid] >= 1.0:
+            working.spawn_acc[gid] += rate * dt
+            while working.spawn_acc[gid] >= 1.0:
                 jitter = rng.normal(0, 0.3, size=2)
                 pos = np.array(gate.position) + jitter
                 speed = float(rng.normal(1.3, 0.2))
-                pop.spawn(pos, [venue.bottleneck_waypoint, venue.exit_point], speed)
-                spawn_acc[gid] -= 1.0
+                working.population.spawn(pos, working.venue.route_for_gate(gid), speed)
+                working.spawn_acc[gid] -= 1.0
 
-        positions_before = pop.positions.copy()
-        active_before = pop.active.copy()
-        pop.step(dt)
+        positions_before = working.population.positions.copy()
+        active_before = working.population.active.copy()
+        working.population.step(dt)
         entered, exited = compute_zone_transitions(
-            positions_before, pop.positions, active_before, venue
+            positions_before, working.population.positions, active_before, working.venue
         )
-        for zid in venue.zones:
+        for zid in working.venue.zones:
             flow_entries[zid] += entered[zid]
             flow_exits[zid] += exited[zid]
         elapsed_since_record += dt
 
-        if step_i % 10 == 0:   # record once per simulated second
-            inflow = {zid: flow_entries[zid] / elapsed_since_record for zid in venue.zones}
-            outflow = {zid: flow_exits[zid] / elapsed_since_record for zid in venue.zones}
-            history.append(compute_crowd_state(pop, venue, t, inflow, outflow))
-            flow_entries = {zid: 0 for zid in venue.zones}
-            flow_exits = {zid: 0 for zid in venue.zones}
+        if step_i % 10 == 0:
+            inflow = {zid: flow_entries[zid] / elapsed_since_record for zid in working.venue.zones}
+            outflow = {zid: flow_exits[zid] / elapsed_since_record for zid in working.venue.zones}
+            history.append(compute_crowd_state(working.population, working.venue, t, inflow, outflow))
+            flow_entries = {zid: 0 for zid in working.venue.zones}
+            flow_exits = {zid: 0 for zid in working.venue.zones}
             elapsed_since_record = 0.0
 
-    return history, pop
+    working.timestamp += n_steps * dt
+    working.rng_state = copy.deepcopy(rng.bit_generator.state)
+    return history, working
+
+
+def run_simulation(venue: Venue, duration_s: float = 200.0, dt: float = DT, seed: int = 0):
+    """Returns (history: list[CrowdState], final_population: Population)."""
+    history, final_snapshot = simulate_from_snapshot(
+        create_initial_snapshot(venue, seed), duration_s, dt
+    )
+    return history, final_snapshot.population

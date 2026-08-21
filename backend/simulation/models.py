@@ -50,3 +50,9 @@ class Venue:
     zones: dict             # zone_id -> Zone
     bottleneck_waypoint: tuple  # (x, y) — the funnel point agents converge on
     exit_point: tuple            # (x, y) — final destination
+    route_templates: dict = field(default_factory=dict)  # gate_id -> future-spawn waypoint list
+    alternate_exit_point: tuple | None = None
+
+    def route_for_gate(self, gate_id: str) -> list:
+        """Return the route assigned to agents spawned at a gate from this point forward."""
+        return self.route_templates.get(gate_id, [self.bottleneck_waypoint, self.exit_point])
