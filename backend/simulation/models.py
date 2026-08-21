@@ -1,0 +1,52 @@
+"""
+Core data models for the CrowdSafe simulation engine.
+Source of truth: Implementation Specification, Section 2 & 3.
+"""
+from dataclasses import dataclass, field
+import numpy as np
+
+
+@dataclass
+class Gate:
+    id: str
+    position: tuple  # (x, y)
+    # list of (t_start_seconds, spawn_rate_persons_per_sec), active until the next entry
+    spawn_rate_schedule: list
+
+    def current_rate(self, t: float) -> float:
+        rate = 0.0
+        for t_start, r in self.spawn_rate_schedule:
+            if t >= t_start:
+                rate = r
+        return rate
+
+
+@dataclass
+class Zone:
+    id: str
+    bounds: tuple  # (xmin, ymin, xmax, ymax)
+    is_bottleneck: bool = False
+
+    @property
+    def area_m2(self) -> float:
+        xmin, ymin, xmax, ymax = self.bounds
+        return (xmax - xmin) * (ymax - ymin)
+
+    def contains(self, positions: np.ndarray) -> np.ndarray:
+        """positions: (N, 2) array. Returns boolean mask (N,)."""
+        xmin, ymin, xmax, ymax = self.bounds
+        if positions.shape[0] == 0:
+            return np.zeros(0, dtype=bool)
+        return (
+            (positions[:, 0] >= xmin) & (positions[:, 0] <= xmax) &
+            (positions[:, 1] >= ymin) & (positions[:, 1] <= ymax)
+        )
+
+
+@dataclass
+class Venue:
+    bounds: tuple  # (xmin, ymin, xmax, ymax)
+    gates: dict            # gate_id -> Gate
+    zones: dict             # zone_id -> Zone
+    bottleneck_waypoint: tuple  # (x, y) — the funnel point agents converge on
+    exit_point: tuple            # (x, y) — final destination
