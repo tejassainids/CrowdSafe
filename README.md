@@ -302,3 +302,15 @@ Tests use fakes / IoU tracking only — **no webcam and no network model downloa
 ## Branch
 
 Work lives on `feature/crowd-detection-tracking`. Do not mix unrelated backend/frontend/simulation work into this module.
+
+---
+
+## Canonical prevention demo
+
+Run the deterministic simulation and prevention recommendation:
+
+```bash
+python -m backend.demo
+python -m pip install -r requirements.txt
+python -m streamlit run dashboard/app.py
+git status
