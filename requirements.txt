@@ -1,0 +1,8 @@
+# CrowdSafe CV module — install into project .venv (Python 3.13 recommended)
+#   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+ultralytics>=8.3.0,<9
+opencv-python>=4.8.0,<5
+numpy>=1.26.0,<3
+lap>=0.5.12,<1
+pytest>=8.0.0,<9
