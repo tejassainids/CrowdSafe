@@ -5,7 +5,10 @@ import html
 
 import streamlit as st
 
-from backend.dashboard_data import build_canonical_dashboard_data
+from backend.dashboard_data import (
+    build_canonical_dashboard_data,
+    build_canonical_detection_data,
+)
 
 st.set_page_config(page_title="CrowdSafe Demo", page_icon="🛟", layout="wide")
 
@@ -13,6 +16,11 @@ st.set_page_config(page_title="CrowdSafe Demo", page_icon="🛟", layout="wide")
 @st.cache_data(show_spinner="Preparing verified canonical scenario…")
 def load_dashboard_data() -> dict:
     return build_canonical_dashboard_data()
+
+
+@st.cache_data(show_spinner="Loading verified decision state…")
+def load_detection_data() -> dict:
+    return build_canonical_detection_data()
 
 
 def venue_svg(venue: dict) -> str:
@@ -47,26 +55,53 @@ def venue_svg(venue: dict) -> str:
     return f'<svg width="100%" viewBox="0 0 {width} {height}" role="img" aria-label="CrowdSafe venue at decision point">{"".join(elements)}</svg>'
 
 
-data = load_dashboard_data()
-demo = data["demo"]
+if "analysis_complete" not in st.session_state:
+    st.session_state.analysis_complete = False
+
+detection = load_detection_data()
 st.title("CrowdSafe · Prevention Demo")
 st.caption("A deterministic simulation forecast — not live data and not an AI/ML prediction.")
-st.markdown("### Current state → Simulate options → Compare → Recommend")
+steps = ["1. Detect", "2. Forecast", "3. Simulate options", "4. Compare", "5. Recommend"]
+completed = 5 if st.session_state.analysis_complete else 1
+step_cols = st.columns(5)
+for index, (column, step) in enumerate(zip(step_cols, steps), start=1):
+    with column:
+        if index <= completed:
+            st.success(step)
+        else:
+            st.caption(step)
 
 left, right = st.columns([1.35, 1])
 with left:
     st.markdown("#### Venue at the decision point")
-    st.components.v1.html(venue_svg(data["venue"]), height=520, scrolling=False)
+    st.components.v1.html(venue_svg(detection["venue"]), height=520, scrolling=False)
     st.caption("Yellow dots are simulated people at t = 100 s. Red outline: bottleneck monitoring zone.")
 with right:
-    st.markdown("#### Decision point")
+    st.markdown("#### Detect: current crowd state")
     st.error("HIGH RISK")
-    st.metric("Current bottleneck density", f'{demo["current_bottleneck_density"]:.4f} persons/m²')
-    st.metric("Forecast horizon", f'{demo["forecast_horizon_s"]:.0f} seconds')
-    st.write(f'Decision timestamp: **t = {demo["decision_timestamp_s"]:.0f} s**')
+    st.metric("Current bottleneck density", f'{detection["current_bottleneck_density"]:.4f} persons/m²')
+    st.metric("Forecast horizon", f'{detection["forecast_horizon_s"]:.0f} seconds')
+    st.write(f'Decision timestamp: **t = {detection["decision_timestamp_s"]:.0f} s**')
     st.info("Each option begins from this exact same simulated crowd state.")
+    if not st.session_state.analysis_complete:
+        if st.button("Run Prevention Analysis", type="primary", use_container_width=True):
+            st.session_state.analysis_complete = True
+            st.rerun()
+        st.caption("Uses the fixed canonical simulation state and deterministic Prevention Engine.")
+    else:
+        if st.button("Reset demo", use_container_width=True):
+            st.session_state.analysis_complete = False
+            st.rerun()
 
-st.markdown("#### Simulated intervention comparison")
+if not st.session_state.analysis_complete:
+    st.info("Analysis is ready. Run it to forecast the existing scenario and compare the verified interventions.")
+    st.stop()
+
+with st.spinner("Running the verified deterministic Prevention Engine…"):
+    data = load_dashboard_data()
+demo = data["demo"]
+
+st.markdown("#### Forecast → Simulate options → Compare")
 rows = [
     {
         "Intervention": item["label"] + ("  ★ Recommended" if item["recommended"] else ""),
