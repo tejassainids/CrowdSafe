@@ -10,6 +10,8 @@ class Intervention:
 
 @dataclass(frozen=True)
 class OutcomeMetrics:
+    current_density: float
+    post_decision_peak_density: float
     peak_bottleneck_density: float
     time_to_critical_s: float | None
     critical_crossed: bool
@@ -21,9 +23,11 @@ class OutcomeMetrics:
 @dataclass(frozen=True)
 class CandidateResult:
     intervention: Intervention
-    metrics: OutcomeMetrics
+    metrics: OutcomeMetrics | None
     ranking_key: tuple
     start_state_fingerprint: str
+    status: str = "EVALUATED"
+    unavailable_reason: str | None = None
 
 
 @dataclass(frozen=True)

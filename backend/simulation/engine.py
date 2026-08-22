@@ -218,15 +218,26 @@ def simulate_from_snapshot(snapshot: SimulationSnapshot, duration_s: float,
             flow_exits[zid] += exited[zid]
         elapsed_since_record += dt
 
-        if step_i % 10 == 0:
+        # Record after each completed simulated second. This makes history timestamps
+        # physical post-step times and includes the final state for whole-second horizons.
+        if (step_i + 1) % 10 == 0:
+            record_time = working.timestamp + (step_i + 1) * dt
             inflow = {zid: flow_entries[zid] / elapsed_since_record for zid in working.venue.zones}
             outflow = {zid: flow_exits[zid] / elapsed_since_record for zid in working.venue.zones}
-            history.append(compute_crowd_state(working.population, working.venue, t, inflow, outflow))
+            history.append(compute_crowd_state(working.population, working.venue, record_time, inflow, outflow))
             flow_entries = {zid: 0 for zid in working.venue.zones}
             flow_exits = {zid: 0 for zid in working.venue.zones}
             elapsed_since_record = 0.0
 
-    working.timestamp += n_steps * dt
+    final_time = working.timestamp + n_steps * dt
+    # Preserve an exact terminal state for horizons that are not an integer number
+    # of recording intervals, so downstream forecast metrics cover the full horizon.
+    if not history or not np.isclose(history[-1].timestamp, final_time):
+        inflow = {zid: flow_entries[zid] / elapsed_since_record for zid in working.venue.zones}
+        outflow = {zid: flow_exits[zid] / elapsed_since_record for zid in working.venue.zones}
+        history.append(compute_crowd_state(working.population, working.venue, final_time, inflow, outflow))
+
+    working.timestamp = final_time
     working.rng_state = copy.deepcopy(rng.bit_generator.state)
     return history, working
 

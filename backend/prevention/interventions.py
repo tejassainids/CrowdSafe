@@ -15,6 +15,11 @@ OPEN_ALTERNATE_EXIT = Intervention(
     "Route future arrivals to the alternate downstream exit.",
 )
 
+UNAVAILABLE_REASON = (
+    "NOT_EVALUABLE: the current simulator has no downstream route-choice or exit-capacity "
+    "model, so opening an alternate exit cannot be evaluated faithfully."
+)
+
 
 def candidates() -> list[Intervention]:
     return [NO_ACTION, REDIRECT_GATE_B_TO_GATE_C, RESTRICT_GATE_A, OPEN_ALTERNATE_EXIT]
@@ -39,10 +44,5 @@ def apply(intervention: Intervention, snapshot) -> None:
         venue.route_templates["gate_b"] = [gate_c.position, venue.alternate_exit_point]
         return
     if intervention.action == OPEN_ALTERNATE_EXIT.action:
-        for gate_id in venue.gates:
-            venue.route_templates[gate_id] = [
-                venue.bottleneck_waypoint,
-                venue.alternate_exit_point,
-            ]
-        return
+        raise NotImplementedError(UNAVAILABLE_REASON)
     raise ValueError(f"Unknown intervention: {intervention.action}")
