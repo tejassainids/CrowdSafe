@@ -171,11 +171,12 @@ class SimulationSnapshot:
         )
 
 
-def create_initial_snapshot(venue: Venue, seed: int = 0) -> SimulationSnapshot:
+def create_initial_snapshot(venue: Venue, seed: int = 0,
+                           max_agents: int = MAX_AGENTS) -> SimulationSnapshot:
     rng = np.random.default_rng(seed)
     return SimulationSnapshot(
         timestamp=0.0,
-        population=Population(),
+        population=Population(max_agents=max_agents),
         venue=copy.deepcopy(venue),
         spawn_acc={gid: 0.0 for gid in venue.gates},
         rng_state=copy.deepcopy(rng.bit_generator.state),
@@ -183,8 +184,19 @@ def create_initial_snapshot(venue: Venue, seed: int = 0) -> SimulationSnapshot:
 
 
 def simulate_from_snapshot(snapshot: SimulationSnapshot, duration_s: float,
-                           dt: float = DT) -> tuple[list[CrowdState], SimulationSnapshot]:
-    """Advance an independent snapshot using its stored RNG state and return its successor."""
+                           dt: float = DT,
+                           waypoint_overrides: list | None = None,
+                           ) -> tuple[list[CrowdState], SimulationSnapshot]:
+    """Advance an independent snapshot using its stored RNG state and return its successor.
+
+    Parameters
+    ----------
+    waypoint_overrides:
+        Optional list of ``(start_time, end_time, target_position)`` tuples.
+        When active, existing agents are redirected toward *target_position*
+        and new agents spawn heading there too.  Agents restore their original
+        bottleneck target once the override window ends.
+    """
     working = snapshot.clone()
     rng = np.random.default_rng()
     rng.bit_generator.state = copy.deepcopy(working.rng_state)
@@ -194,9 +206,34 @@ def simulate_from_snapshot(snapshot: SimulationSnapshot, duration_s: float,
     elapsed_since_record = 0.0
     n_steps = int(duration_s / dt)
 
+    original_bottleneck = tuple(working.venue.bottleneck_waypoint)
+    override_active = False
+
     for step_i in range(n_steps):
         t = working.timestamp + step_i * dt
 
+        # --- waypoint override logic ----------------------------------------
+        if waypoint_overrides:
+            current_override = False
+            current_target = None
+            for o_start, o_end, o_target in waypoint_overrides:
+                if o_start <= t < o_end:
+                    current_override = True
+                    current_target = np.asarray(o_target, dtype=float)
+                    break
+
+            if current_override and not override_active:
+                active_mask = working.population.active
+                working.population.waypoints[active_mask, 0] = current_target
+                working.venue.bottleneck_waypoint = tuple(current_target)
+                override_active = True
+            elif not current_override and override_active:
+                active_mask = working.population.active
+                working.population.waypoints[active_mask, 0] = original_bottleneck
+                working.venue.bottleneck_waypoint = original_bottleneck
+                override_active = False
+
+        # --- spawning -------------------------------------------------------
         for gid, gate in working.venue.gates.items():
             rate = gate.current_rate(t)
             working.spawn_acc[gid] += rate * dt
@@ -207,6 +244,7 @@ def simulate_from_snapshot(snapshot: SimulationSnapshot, duration_s: float,
                 working.population.spawn(pos, working.venue.route_for_gate(gid), speed)
                 working.spawn_acc[gid] -= 1.0
 
+        # --- physics step ---------------------------------------------------
         positions_before = working.population.positions.copy()
         active_before = working.population.active.copy()
         working.population.step(dt)
@@ -218,8 +256,7 @@ def simulate_from_snapshot(snapshot: SimulationSnapshot, duration_s: float,
             flow_exits[zid] += exited[zid]
         elapsed_since_record += dt
 
-        # Record after each completed simulated second. This makes history timestamps
-        # physical post-step times and includes the final state for whole-second horizons.
+        # Record after each completed simulated second.
         if (step_i + 1) % 10 == 0:
             record_time = working.timestamp + (step_i + 1) * dt
             inflow = {zid: flow_entries[zid] / elapsed_since_record for zid in working.venue.zones}
@@ -229,9 +266,11 @@ def simulate_from_snapshot(snapshot: SimulationSnapshot, duration_s: float,
             flow_exits = {zid: 0 for zid in working.venue.zones}
             elapsed_since_record = 0.0
 
+    # Restore original bottleneck if we ended mid-override.
+    if override_active:
+        working.venue.bottleneck_waypoint = original_bottleneck
+
     final_time = working.timestamp + n_steps * dt
-    # Preserve an exact terminal state for horizons that are not an integer number
-    # of recording intervals, so downstream forecast metrics cover the full horizon.
     if not history or not np.isclose(history[-1].timestamp, final_time):
         inflow = {zid: flow_entries[zid] / elapsed_since_record for zid in working.venue.zones}
         outflow = {zid: flow_exits[zid] / elapsed_since_record for zid in working.venue.zones}
@@ -242,9 +281,12 @@ def simulate_from_snapshot(snapshot: SimulationSnapshot, duration_s: float,
     return history, working
 
 
-def run_simulation(venue: Venue, duration_s: float = 200.0, dt: float = DT, seed: int = 0):
+def run_simulation(venue: Venue, duration_s: float = 200.0, dt: float = DT, seed: int = 0,
+                   max_agents: int = MAX_AGENTS,
+                   waypoint_overrides: list | None = None):
     """Returns (history: list[CrowdState], final_population: Population)."""
     history, final_snapshot = simulate_from_snapshot(
-        create_initial_snapshot(venue, seed), duration_s, dt
+        create_initial_snapshot(venue, seed, max_agents), duration_s, dt,
+        waypoint_overrides=waypoint_overrides,
     )
     return history, final_snapshot.population
