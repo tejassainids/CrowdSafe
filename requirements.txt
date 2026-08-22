@@ -6,3 +6,5 @@ opencv-python>=4.8.0,<5
 numpy>=1.26.0,<3
 lap>=0.5.12,<1
 pytest>=8.0.0,<9
+numpy
+streamlit
