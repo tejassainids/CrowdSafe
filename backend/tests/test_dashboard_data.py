@@ -1,6 +1,9 @@
 import unittest
 
-from backend.dashboard_data import build_canonical_dashboard_data
+from backend.dashboard_data import (
+    build_canonical_dashboard_data,
+    build_canonical_detection_data,
+)
 
 
 class DashboardDataTests(unittest.TestCase):
@@ -13,6 +16,13 @@ class DashboardDataTests(unittest.TestCase):
         self.assertEqual(demo["decision_timestamp_s"], 100.0)
         self.assertEqual(demo["current_risk_state"], "HIGH")
         self.assertEqual(demo["current_bottleneck_density"], 3.4375)
+
+    def test_detection_stage_exposes_no_intervention_results(self):
+        detection = build_canonical_detection_data()
+        self.assertEqual(detection["decision_timestamp_s"], 100.0)
+        self.assertEqual(detection["current_risk_state"], "HIGH")
+        self.assertNotIn("interventions", detection)
+        self.assertEqual(detection["current_bottleneck_density"], 3.4375)
 
     def test_adapter_excludes_unsupported_intervention(self):
         actions = [item["action"] for item in self.data["comparisons"]]
