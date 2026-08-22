@@ -11,7 +11,7 @@ from backend.simulation.engine import (
     create_initial_snapshot,
     simulate_from_snapshot,
 )
-from .interventions import NO_ACTION, apply, candidates
+from .interventions import NO_ACTION, OPEN_ALTERNATE_EXIT, UNAVAILABLE_REASON, apply, candidates
 from .models import CandidateResult, OutcomeMetrics, Recommendation
 
 BOTTLENECK_ZONE_ID = "bottleneck"
@@ -50,12 +50,11 @@ def build_dangerous_snapshot(venue, decision_time_s: float = 100.0,
 
 
 def _outcome_metrics(history, final_snapshot, initial_state, initial_exited: int) -> OutcomeMetrics:
-    densities = [initial_state.zone_densities[BOTTLENECK_ZONE_ID]] + [
+    current_density = initial_state.zone_densities[BOTTLENECK_ZONE_ID]
+    future_densities = [
         state.zone_densities[BOTTLENECK_ZONE_ID] for state in history
     ]
-    occupancies = [initial_state.zone_counts[BOTTLENECK_ZONE_ID]] + [
-        state.zone_counts[BOTTLENECK_ZONE_ID] for state in history
-    ]
+    densities = [current_density] + future_densities
     critical_index = next((i for i, density in enumerate(densities) if density >= CRITICAL_DENSITY), None)
     time_to_critical = None
     if critical_index is not None:
@@ -67,6 +66,9 @@ def _outcome_metrics(history, final_snapshot, initial_state, initial_exited: int
     sample_times = [initial_state.timestamp] + [state.timestamp for state in history]
     exposure = float(np.trapezoid(densities, sample_times)) if len(densities) > 1 else 0.0
     return OutcomeMetrics(
+        current_density=current_density,
+        post_decision_peak_density=max(future_densities),
+        # Backward-compatible inclusive peak: current density plus future trajectory.
         peak_bottleneck_density=max(densities),
         time_to_critical_s=time_to_critical,
         critical_crossed=critical_index is not None,
@@ -76,36 +78,68 @@ def _outcome_metrics(history, final_snapshot, initial_state, initial_exited: int
     )
 
 
-def _ranking_key(metrics: OutcomeMetrics) -> tuple:
+def _ranking_key(metrics: OutcomeMetrics, intervention_action: str) -> tuple:
     """Lexicographic safety rule: avoid criticality, then peak, sustained exposure, occupancy, exits."""
     return (
         int(metrics.critical_crossed),
-        metrics.peak_bottleneck_density,
+        metrics.post_decision_peak_density,
         metrics.density_exposure,
         metrics.final_bottleneck_occupancy,
         -metrics.exits_during_horizon,
+        # Explicit safe tie-break: preserve the current policy when outcomes match.
+        0 if intervention_action == NO_ACTION.action else 1,
     )
+
+
+def _validate_state_matches_snapshot(current_state, snapshot: SimulationSnapshot) -> None:
+    if not np.isclose(current_state.timestamp, snapshot.timestamp):
+        raise ValueError(
+            f"CrowdState timestamp ({current_state.timestamp}) does not match "
+            f"SimulationSnapshot timestamp ({snapshot.timestamp})."
+        )
+    expected = compute_crowd_state(snapshot.population, snapshot.venue, snapshot.timestamp)
+    for zone_id in snapshot.venue.zones:
+        if current_state.zone_counts.get(zone_id) != expected.zone_counts[zone_id]:
+            raise ValueError(f"CrowdState count for zone '{zone_id}' does not match the snapshot.")
+        if not np.isclose(
+            current_state.zone_densities.get(zone_id, np.nan),
+            expected.zone_densities[zone_id],
+        ):
+            raise ValueError(f"CrowdState density for zone '{zone_id}' does not match the snapshot.")
 
 
 def _evaluate(intervention, snapshot: SimulationSnapshot, current_state, horizon_s: float, dt: float):
     branch = snapshot.clone()
     fingerprint = snapshot_fingerprint(branch)
+    if intervention.action == OPEN_ALTERNATE_EXIT.action:
+        return CandidateResult(
+            intervention=intervention,
+            metrics=None,
+            ranking_key=(float("inf"),),
+            start_state_fingerprint=fingerprint,
+            status="NOT_EVALUABLE",
+            unavailable_reason=UNAVAILABLE_REASON,
+        )
     initial_exited = branch.population.n_exited
     apply(intervention, branch)
     history, final_snapshot = simulate_from_snapshot(branch, horizon_s, dt)
     metrics = _outcome_metrics(history, final_snapshot, current_state, initial_exited)
-    return CandidateResult(intervention, metrics, _ranking_key(metrics), fingerprint)
+    return CandidateResult(intervention, metrics, _ranking_key(metrics, intervention.action), fingerprint)
 
 
 def recommend_intervention(current_state, snapshot: SimulationSnapshot,
                            horizon_s: float = 120.0, dt: float = 0.1) -> Recommendation:
     """Evaluate identical future branches and return a deterministic, explainable ranking."""
+    _validate_state_matches_snapshot(current_state, snapshot)
     if not is_dangerous(current_state):
         raise ValueError("Prevention evaluation requires a dangerous CrowdState.")
 
     results = [_evaluate(intervention, snapshot, current_state, horizon_s, dt)
                for intervention in candidates()]
-    ranked = sorted(results, key=lambda result: result.ranking_key)
+    evaluated = [result for result in results if result.status == "EVALUATED"]
+    ranked = sorted(evaluated, key=lambda result: result.ranking_key) + [
+        result for result in results if result.status != "EVALUATED"
+    ]
     winner = ranked[0]
     baseline = next(result for result in results if result.intervention.action == NO_ACTION.action)
     baseline_exposure = baseline.metrics.density_exposure
