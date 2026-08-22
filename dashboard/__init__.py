@@ -1,0 +1,1 @@
+"""CrowdSafe Streamlit dashboard package."""
