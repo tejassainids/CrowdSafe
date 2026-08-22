@@ -15,6 +15,11 @@ from live_monitoring.live_monitor import (
     StatefulCCTVMonitor,
 )
 
+from api.live_state_api import (
+    start_api_server,
+    store as live_state_store,
+)
+
 
 ROOT = Path(
     __file__
@@ -67,6 +72,20 @@ def main() -> int:
     )
 
     args = parser.parse_args()
+
+    # ------------------------------------------------------
+    # Live state API (FastAPI in background thread)
+    # ------------------------------------------------------
+
+    if start_api_server(
+        host="127.0.0.1",
+        port=8000,
+    ):
+
+        print(
+            "Live API serving on "
+            "http://127.0.0.1:8000/api/live-state"
+        )
 
     # ------------------------------------------------------
     # Validate inputs
@@ -262,6 +281,10 @@ def main() -> int:
                 )
             )
 
+            live_state_store.update(
+                live_result
+            )
+
             results.append(
                 live_result
             )
@@ -346,6 +369,7 @@ def main() -> int:
 
         capture.release()
         writer.release()
+        live_state_store.mark_stopped()
 
     # ------------------------------------------------------
     # Save backend results
