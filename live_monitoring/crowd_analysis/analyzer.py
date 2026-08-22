@@ -1,11 +1,14 @@
 from typing import Dict, List
 
 from .density import calculate_zone_densities
+
 from .movement import (
     calculate_average_speed,
     calculate_zone_movement,
 )
+
 from .zones import Zone, ZoneManager
+
 from .flow import calculate_flow_metrics
 
 
@@ -16,10 +19,7 @@ class CrowdAnalyzer:
         zones: List[Zone],
     ):
         self.zones = zones
-
-        self.zone_manager = ZoneManager(
-            zones
-        )
+        self.zone_manager = ZoneManager(zones)
 
     def assign_zones(
         self,
@@ -40,7 +40,6 @@ class CrowdAnalyzer:
             )
 
             person_copy = person.copy()
-
             person_copy["zone_id"] = zone_id
 
             assigned_people.append(
@@ -56,9 +55,25 @@ class CrowdAnalyzer:
         time_interval: float = 1.0,
     ) -> dict:
 
-        assigned_people = (
-            self.assign_zones(people)
+        assigned_people = self.assign_zones(
+            people
         )
+
+        previous_people_with_zones = (
+            self.assign_zones(
+                list(previous_people.values())
+            )
+        )
+
+        previous_people_by_id = {
+            person["id"]: person
+            for person
+            in previous_people_with_zones
+        }
+
+        # -----------------------------------------
+        # CROWD DENSITY
+        # -----------------------------------------
 
         zone_density = (
             calculate_zone_densities(
@@ -66,6 +81,10 @@ class CrowdAnalyzer:
                 self.zones,
             )
         )
+
+        # -----------------------------------------
+        # MOVEMENT
+        # -----------------------------------------
 
         average_speed = (
             calculate_average_speed(
@@ -91,18 +110,26 @@ class CrowdAnalyzer:
 
         for zone in self.zones:
 
-            zone_people = [
+            current_zone_people = [
                 person
                 for person in assigned_people
                 if person.get("zone_id")
                 == zone.zone_id
             ]
 
+            previous_zone_people = {
+                person_id: person
+                for person_id, person
+                in previous_people_by_id.items()
+                if person.get("zone_id")
+                == zone.zone_id
+            }
+
             zone_flow[
                 zone.zone_id
             ] = calculate_flow_metrics(
-                current_people=zone_people,
-                previous_people=previous_people,
+                current_people=current_zone_people,
+                previous_people=previous_zone_people,
                 zone=zone,
                 time_interval_minutes=time_interval,
             )

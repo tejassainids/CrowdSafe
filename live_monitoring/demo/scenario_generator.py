@@ -28,10 +28,23 @@ SCENARIO_COUNTS = {
 }
 
 
+# These zones match the live CCTV layout:
+#
+# ┌──────────┬──────────┬──────────┐
+# │  Zone A  │  Zone B  │  Zone C  │
+# │          │          │          │
+# └──────────┴──────────┴──────────┘
+#
+# Coordinates use a 1000 x 1000 reference space.
+#
+# Small gaps are intentional. They keep generated people away from
+# zone boundaries so the demo's synthetic previous-frame movement
+# does not create artificial zone crossings.
+
 ZONE_BOUNDARIES = {
-    "zone_a": (0, 0, 500, 500),
-    "zone_b": (500, 0, 1000, 500),
-    "zone_c": (0, 500, 500, 1000),
+    "zone_a": (0, 0, 330, 1000),
+    "zone_b": (340, 0, 660, 1000),
+    "zone_c": (670, 0, 1000, 1000),
 }
 
 
@@ -44,13 +57,11 @@ def generate_people(
     y_max,
     seed=42,
 ):
-
     random.seed(seed)
 
     people = []
 
     for person_id in range(count):
-
         people.append({
             "id": person_id,
             "x": round(
@@ -76,7 +87,6 @@ def generate_people(
 def generate_scenario(
     scenario="normal",
 ):
-
     scenario = scenario.lower()
 
     if scenario not in SCENARIO_COUNTS:
@@ -85,9 +95,7 @@ def generate_scenario(
             "normal, buildup, congestion, critical"
         )
 
-    counts = SCENARIO_COUNTS[
-        scenario
-    ]
+    counts = SCENARIO_COUNTS[scenario]
 
     people = []
 
@@ -110,14 +118,10 @@ def generate_scenario(
         )
 
         for person in zone_people:
-
             person["id"] = next_id
-
             next_id += 1
 
-        people.extend(
-            zone_people
-        )
+        people.extend(zone_people)
 
     return people
 
@@ -126,12 +130,18 @@ def scenario_summary(
     scenario: str,
 ) -> dict:
 
-    counts = SCENARIO_COUNTS[
-        scenario.lower()
-    ]
+    scenario = scenario.lower()
+
+    if scenario not in SCENARIO_COUNTS:
+        raise ValueError(
+            "Unknown scenario. Choose: "
+            "normal, buildup, congestion, critical"
+        )
+
+    counts = SCENARIO_COUNTS[scenario]
 
     return {
-        "scenario": scenario.lower(),
+        "scenario": scenario,
         "zone_counts": counts,
         "total_people": sum(
             counts.values()
