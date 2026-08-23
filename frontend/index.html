@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CrowdSafe — Live Monitoring</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body data-page="live">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">CS</span><div><strong>CrowdSafe</strong><small>crowd safety command center</small></div></div>
+    <nav class="nav">
+      <a class="active" href="index.html">Live</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="response.html">Response</a>
+    </nav>
+    <div class="top-status"><span id="systemDot" class="dot offline"></span><span id="systemStatus">CONNECTING</span><span class="risk-chip neutral" id="overallRisk">RISK —</span></div>
+  </header>
+
+  <main class="page">
+    <section class="page-head"><div><p class="eyebrow">LIVE MONITORING</p><h1>What is happening right now?</h1><p class="muted">Live crowd conditions from the CCTV analysis pipeline.</p></div><div class="timestamp" id="lastUpdate">Waiting for data</div></section>
+
+    <section class="grid zones-grid" aria-label="Zone overview">
+      <article class="panel zone-card" id="zoneA"><div class="panel-head"><div><p class="eyebrow">ZONE A</p><h2>Main Entry</h2></div><span class="risk-chip neutral" id="zoneRiskA">—</span></div><div class="metrics"><div><span>People</span><strong id="zonePeopleA">—</strong></div><div><span>Density</span><strong id="zoneDensityA">—</strong></div><div><span>Trend</span><strong id="zoneTrendA">—</strong></div></div></article>
+      <article class="panel zone-card" id="zoneB"><div class="panel-head"><div><p class="eyebrow">ZONE B</p><h2>Central Atrium</h2></div><span class="risk-chip neutral" id="zoneRiskB">—</span></div><div class="metrics"><div><span>People</span><strong id="zonePeopleB">—</strong></div><div><span>Density</span><strong id="zoneDensityB">—</strong></div><div><span>Trend</span><strong id="zoneTrendB">—</strong></div></div></article>
+      <article class="panel zone-card" id="zoneC"><div class="panel-head"><div><p class="eyebrow">ZONE C</p><h2>Exit Corridors</h2></div><span class="risk-chip neutral" id="zoneRiskC">—</span></div><div class="metrics"><div><span>People</span><strong id="zonePeopleC">—</strong></div><div><span>Density</span><strong id="zoneDensityC">—</strong></div><div><span>Trend</span><strong id="zoneTrendC">—</strong></div></div></article>
+    </section>
+
+    <section class="grid main-grid">
+      <article class="panel cctv-panel"><div class="panel-head"><div><p class="eyebrow">CAMERA 01</p><h2>Annotated CCTV</h2></div><span class="live-label"><span class="dot online"></span> PROCESSING</span></div><div class="video-wrap"><video autoplay muted loop playsinline preload="auto"><source src="../data/output/annotated-web.mp4" type="video/mp4"></video><div class="video-label">YOLO + BYTETrack</div></div></article>
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">SITUATION</p><h2>Current Risk</h2></div></div><div class="risk-summary"><div class="big-risk neutral" id="bigRisk">—</div><div><p class="muted" id="overallTrend">Trend —</p><p class="muted">People detected: <strong id="overallPeople">—</strong></p></div></div><div class="factor-list"><div><span>Average speed</span><strong id="overallSpeed">—</strong></div><div><span>Highest-risk zone</span><strong id="worstZone">—</strong></div><div><span>Alert</span><strong id="alertShort">None</strong></div></div></article>
+    </section>
+
+    <section class="panel alert-panel"><div class="panel-head"><div><p class="eyebrow">RESPONSE SIGNAL</p><h2>Active Alert</h2></div><span id="alertBadge" class="risk-chip neutral">NORMAL</span></div><div id="alertText" class="alert-text">No active incident. Monitoring continues.</div><div id="alertMeta" class="muted">—</div><div class="recommendations" id="liveRecommendations"></div></section>
+  </main>
+</body>
+</html>
