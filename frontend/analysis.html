@@ -1,22 +1,1318 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CrowdSafe — Analysis</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="app.js"></script>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+<title>CrowdSafe - Analysis & Prediction</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+
+<script>
+tailwind.config = {
+    darkMode: "class",
+    theme: {
+        extend: {
+            colors: {
+                "surface-variant": "#f1f0e6",
+                "risk-low": "#16a34a",
+                "inverse-surface": "#1e293b",
+                "surface-container": "#f8f7ed",
+                "on-background": "#0f172a",
+                "data-mono": "#475569",
+                "on-surface-variant": "#475569",
+                "background": "#fdfcf0",
+                "secondary": "#15803d",
+                "error": "#dc2626",
+                "risk-medium": "#d97706",
+                "outline-variant": "#d1d5db",
+                "surface-container-high": "#f5f4ea",
+                "primary": "#334155",
+                "secondary-container": "#bbf7d0",
+                "risk-high": "#dc2626",
+                "surface": "#fdfcf0",
+                "surface-container-lowest": "#ffffff",
+                "primary-container": "#e2e8f0",
+                "on-primary": "#ffffff",
+                "surface-elevated": "#ffffff",
+                "on-surface": "#0f172a"
+            },
+
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+
+            "spacing": {
+                "gutter": "16px",
+                "margin": "24px",
+                "container-max": "1440px",
+                "stack-md": "12px",
+                "unit": "4px",
+                "stack-tight": "4px"
+            },
+
+            "fontFamily": {
+                "display-risk": ["Inter"],
+                "body-data": ["Inter"],
+                "section-header": ["Inter"],
+                "metric-value": ["JetBrains Mono"],
+                "headline-lg": ["Inter"],
+                "label-caps": ["JetBrains Mono"]
+            },
+
+            "fontSize": {
+                "display-risk": [
+                    "48px",
+                    {
+                        lineHeight: "48px",
+                        letterSpacing: "-0.04em",
+                        fontWeight: "800"
+                    }
+                ],
+                "body-data": [
+                    "16px",
+                    {
+                        lineHeight: "24px",
+                        fontWeight: "400"
+                    }
+                ],
+                "section-header": [
+                    "18px",
+                    {
+                        lineHeight: "24px",
+                        fontWeight: "600"
+                    }
+                ],
+                "metric-value": [
+                    "20px",
+                    {
+                        lineHeight: "24px",
+                        fontWeight: "600"
+                    }
+                ],
+                "headline-lg": [
+                    "32px",
+                    {
+                        lineHeight: "40px",
+                        fontWeight: "700"
+                    }
+                ],
+                "label-caps": [
+                    "12px",
+                    {
+                        lineHeight: "16px",
+                        letterSpacing: "0.1em",
+                        fontWeight: "700"
+                    }
+                ],
+                "headline-lg-mobile": [
+                    "24px",
+                    {
+                        lineHeight: "32px",
+                        fontWeight: "700"
+                    }
+                ]
+            }
+        }
+    }
+}
+</script>
+
+<style>
+body {
+    background-color: #fdfcf0;
+    color: #0f172a;
+}
+
+.zone-card {
+    transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    cursor: pointer;
+}
+
+.zone-card:active,
+.zone-card.active {
+    transform: scale(1.02);
+}
+
+.zone-card.risk-low.active {
+    box-shadow: 0 0 15px rgba(22, 163, 74, 0.4), inset 0 0 0 2px #16a34a;
+}
+
+.zone-card.risk-medium.active {
+    box-shadow: 0 0 15px rgba(217, 119, 6, 0.4), inset 0 0 0 2px #d97706;
+}
+
+.zone-card.risk-high.active {
+    box-shadow: 0 0 15px rgba(220, 38, 38, 0.4), inset 0 0 0 2px #dc2626;
+}
+
+.api-error {
+    display: none;
+}
+
+.api-error.show {
+    display: block;
+}
+
+.chart-wrap {
+    position: relative;
+    height: 300px;
+}
+
+@media (max-width: 768px) {
+    .chart-wrap {
+        height: 240px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zone-card,
+    .zone-card:active,
+    .zone-card.active {
+        transition: none;
+        transform: none;
+    }
+}
+</style>
 </head>
-<body data-page="analysis">
-<header class="topbar"><div class="brand"><span class="brand-mark">CS</span><div><strong>CrowdSafe</strong><small>crowd safety command center</small></div></div><nav class="nav"><a href="index.html">Live</a><a class="active" href="analysis.html">Analysis</a><a href="response.html">Response</a></nav><div class="top-status"><span id="systemDot" class="dot offline"></span><span id="systemStatus">CONNECTING</span><span class="risk-chip neutral" id="overallRisk">RISK —</span></div></header>
-<main class="page">
-<section class="page-head"><div><p class="eyebrow">ANALYSIS & PREDICTION</p><h1>Why is the crowd becoming risky?</h1><p class="muted">Backend-driven explanation, forecast and multi-source fusion.</p></div><div class="timestamp" id="lastUpdate">Waiting for data</div></section>
-<section class="grid analysis-grid">
-  <article class="panel"><div class="panel-head"><div><p class="eyebrow">PREDICTION</p><h2>Risk Escalation</h2></div><span class="risk-chip neutral" id="warningLevel">—</span></div><div class="prediction-main"><div><span class="muted">Trend</span><strong id="predictionTrend">—</strong></div><div><span class="muted">Time to critical</span><strong id="timeToCritical">—</strong></div></div><div class="prediction-text" id="predictionText">Waiting for live prediction.</div></article>
-  <article class="panel"><div class="panel-head"><div><p class="eyebrow">RISK FACTORS</p><h2>Why this zone?</h2></div><span class="risk-chip neutral" id="analysisZoneRisk">—</span></div><div class="metrics vertical"><div><span>Density</span><strong id="analysisDensity">—</strong></div><div><span>Average speed</span><strong id="analysisSpeed">—</strong></div><div><span>Speed change</span><strong id="analysisSpeedChange">—</strong></div><div><span>Flow intensity</span><strong id="analysisFlow">—</strong></div><div><span>Opposing flow</span><strong id="analysisOpposing">—</strong></div><div><span>Bottleneck</span><strong id="analysisBottleneck">—</strong></div></div><div class="reasons" id="reasons"><p class="muted">No reasons yet.</p></div></article>
-</section>
-<section class="grid analysis-grid">
-  <article class="panel chart-panel"><div class="panel-head"><div><p class="eyebrow">LIVE TREND</p><h2>Crowd & Risk History</h2></div><span class="muted" id="chartCount">0 points</span></div><div class="chart-wrap"><canvas id="trendCanvas"></canvas></div></article>
-  <article class="panel"><div class="panel-head"><div><p class="eyebrow">DATA FUSION</p><h2>Multi-source estimate</h2></div><strong id="fusionConfidence">—</strong></div><div class="fusion-grid"><div><span>CCTV</span><strong id="fusionCCTV">—</strong><small>ACTIVE</small></div><div><span>Cellular</span><strong id="fusionCellular">—</strong><small>SIMULATED</small></div><div><span>Wi-Fi / BLE</span><strong id="fusionWifi">—</strong><small>SIMULATED</small></div><div class="fused"><span>Fused estimate</span><strong id="fusionFused">—</strong><small>COMBINED</small></div></div></article>
-</section>
-<section class="panel"><div class="panel-head"><div><p class="eyebrow">ALERT PREVIEW</p><h2 id="analysisAlert">No active alert</h2></div><a class="button ghost" href="response.html">View response →</a></div><p class="muted" id="analysisAlertMeta">Monitoring normally.</p></section>
-</main></body></html>
+
+<body class="antialiased min-h-screen flex flex-col pb-20 md:pb-0">
+
+<header class="bg-surface shadow-sm border-b border-outline-variant flex justify-between items-center w-full px-margin py-4 fixed top-0 z-50">
+
+    <div class="flex items-center gap-2 text-primary">
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">
+            security
+        </span>
+
+        <span class="text-headline-lg-mobile font-headline-lg-mobile font-black tracking-tight text-on-background">
+            CrowdSafe
+        </span>
+    </div>
+
+    <div class="hidden md:flex gap-6">
+
+        <a
+            class="text-on-surface-variant hover:text-on-surface transition-colors text-label-caps font-label-caps py-1"
+            href="index.html"
+        >
+            LIVE
+        </a>
+
+        <a
+            class="text-primary border-b-2 border-primary text-label-caps font-label-caps py-1"
+            href="analysis.html"
+        >
+            ANALYSIS
+        </a>
+
+        <a
+            class="text-on-surface-variant hover:text-on-surface transition-colors text-label-caps font-label-caps py-1"
+            href="response.html"
+        >
+            RESPONSE
+        </a>
+
+    </div>
+
+    <div class="md:hidden text-primary">
+        <span class="material-symbols-outlined">
+            analytics
+        </span>
+    </div>
+</header>
+
+<main class="flex-1 mt-[72px] px-margin py-6 max-w-container-max mx-auto w-full flex flex-col gap-6">
+
+    <section class="flex flex-col gap-stack-tight">
+
+        <span class="text-label-caps font-label-caps text-data-mono uppercase">
+            Analysis & Prediction
+        </span>
+
+        <h1 class="text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg text-on-background">
+            What does the data tell us?
+        </h1>
+
+        <p class="text-body-data font-body-data text-on-surface-variant mt-2">
+            Analyze crowd trends, risk conditions, multi-source fusion and predicted risk.
+        </p>
+
+        <span
+            id="lastUpdated"
+            class="text-label-caps font-label-caps text-data-mono mt-4"
+        >
+            Connecting...
+        </span>
+
+    </section>
+
+    <div
+        id="apiError"
+        class="api-error bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm"
+    >
+        Unable to retrieve CrowdSafe data. Retrying automatically...
+    </div>
+
+    <!-- Summary -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <div class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5">
+            <span class="text-label-caps font-label-caps text-data-mono">
+                PEOPLE DETECTED
+            </span>
+            <div id="overallPeople" class="text-metric-value font-metric-value text-on-surface mt-3">
+                --
+            </div>
+        </div>
+
+        <div class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5">
+            <span class="text-label-caps font-label-caps text-data-mono">
+                CURRENT RISK
+            </span>
+            <div id="overallRisk" class="text-metric-value font-metric-value text-on-surface mt-3">
+                --
+            </div>
+        </div>
+
+        <div class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5">
+            <span class="text-label-caps font-label-caps text-data-mono">
+                AVERAGE SPEED
+            </span>
+            <div id="averageSpeed" class="text-metric-value font-metric-value text-on-surface mt-3">
+                --
+            </div>
+        </div>
+
+        <div class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5">
+            <span class="text-label-caps font-label-caps text-data-mono">
+                FUSION CONFIDENCE
+            </span>
+            <div id="fusionConfidence" class="text-metric-value font-metric-value text-on-surface mt-3">
+                --
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Minimal monitoring snapshot -->
+    <section class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-6">
+
+        <div class="mb-5">
+            <span class="text-label-caps font-label-caps text-data-mono">
+                MONITORING SNAPSHOT
+            </span>
+
+            <h2 class="text-section-header font-section-header text-on-background">
+                Current Crowd State
+            </h2>
+
+            <p class="text-body-data font-body-data text-on-surface-variant mt-2">
+                Latest state received from the CrowdSafe monitoring pipeline.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant">
+                <span class="text-label-caps font-label-caps text-data-mono">
+                    FRAME
+                </span>
+                <div id="currentFrame" class="text-metric-value font-metric-value text-on-surface mt-2">
+                    --
+                </div>
+            </div>
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant">
+                <span class="text-label-caps font-label-caps text-data-mono">
+                    TREND
+                </span>
+                <div id="snapshotTrend" class="text-metric-value font-metric-value text-on-surface mt-2">
+                    --
+                </div>
+            </div>
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant">
+                <span class="text-label-caps font-label-caps text-data-mono">
+                    HIGHEST-RISK ZONE
+                </span>
+                <div id="snapshotZone" class="text-metric-value font-metric-value text-on-surface mt-2">
+                    --
+                </div>
+            </div>
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant">
+                <span class="text-label-caps font-label-caps text-data-mono">
+                    ALERT
+                </span>
+                <div id="snapshotAlert" class="text-metric-value font-metric-value text-on-surface mt-2">
+                    --
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Prediction -->
+    <section class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-6">
+
+        <div class="mb-5">
+            <span class="text-label-caps font-label-caps text-data-mono">
+                FORECAST
+            </span>
+
+            <h2 class="text-section-header font-section-header text-on-background">
+                Crowd Prediction
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant">
+                <span class="text-label-caps font-label-caps text-data-mono">
+                    TREND
+                </span>
+                <div id="predictionTrend" class="text-metric-value font-metric-value text-on-surface mt-2">
+                    --
+                </div>
+            </div>
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant">
+                <span class="text-label-caps font-label-caps text-data-mono">
+                    WARNING
+                </span>
+                <div id="predictionWarning" class="text-metric-value font-metric-value text-on-surface mt-2">
+                    --
+                </div>
+            </div>
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant">
+                <span class="text-label-caps font-label-caps text-data-mono">
+                    TIME TO CRITICAL
+                </span>
+                <div id="timeToCritical" class="text-metric-value font-metric-value text-on-surface mt-2">
+                    --
+                </div>
+            </div>
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant lg:col-span-1">
+                <span class="text-label-caps font-label-caps text-data-mono">
+                    PREDICTION
+                </span>
+
+                <p id="predictionText" class="text-body-data font-body-data text-on-background mt-2">
+                    Waiting for prediction data...
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Crowd trend -->
+    <section class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5 md:p-6">
+
+        <div class="flex justify-between items-start mb-5">
+            <div>
+                <span class="text-label-caps font-label-caps text-data-mono">
+                    CROWD ANALYTICS
+                </span>
+
+                <h2 class="text-section-header font-section-header text-on-background">
+                    Crowd Trend
+                </h2>
+            </div>
+
+            <span id="crowdPointCount" class="text-label-caps font-label-caps text-data-mono">
+                0 points
+            </span>
+        </div>
+
+        <div class="chart-wrap">
+            <canvas id="crowdChart"></canvas>
+        </div>
+    </section>
+
+    <!-- Risk trend -->
+    <section class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5 md:p-6">
+
+        <div class="flex justify-between items-start mb-5">
+            <div>
+                <span class="text-label-caps font-label-caps text-data-mono">
+                    RISK ANALYTICS
+                </span>
+
+                <h2 class="text-section-header font-section-header text-on-background">
+                    Risk Trend
+                </h2>
+            </div>
+
+            <span id="currentFrameLabel" class="text-label-caps font-label-caps text-data-mono">
+                Frame --
+            </span>
+        </div>
+
+        <div class="chart-wrap">
+            <canvas id="riskChart"></canvas>
+        </div>
+    </section>
+
+    <!-- Zones -->
+    <section class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5 md:p-6">
+
+        <div class="mb-5">
+            <span class="text-label-caps font-label-caps text-data-mono">
+                ZONE ANALYSIS
+            </span>
+
+            <h2 class="text-section-header font-section-header text-on-background">
+                Current Zone Conditions
+            </h2>
+        </div>
+
+        <div id="zoneContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div class="border border-outline-variant rounded-lg p-4 text-data-mono">
+                Waiting for zone data...
+            </div>
+        </div>
+    </section>
+
+    <!-- Fusion -->
+    <section class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5 md:p-6">
+
+        <div class="mb-5">
+            <span class="text-label-caps font-label-caps text-data-mono">
+                MULTI-SOURCE FUSION
+            </span>
+
+            <h2 class="text-section-header font-section-header text-on-background">
+                Sensing Source Comparison
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant">
+                <span class="text-label-caps font-label-caps text-data-mono">CCTV</span>
+                <div id="fusionCctv" class="text-metric-value font-metric-value text-on-surface mt-2">--</div>
+            </div>
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant">
+                <span class="text-label-caps font-label-caps text-data-mono">CELLULAR</span>
+                <div id="fusionCellular" class="text-metric-value font-metric-value text-on-surface mt-2">--</div>
+            </div>
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant">
+                <span class="text-label-caps font-label-caps text-data-mono">WI-FI / BLE</span>
+                <div id="fusionWifi" class="text-metric-value font-metric-value text-on-surface mt-2">--</div>
+            </div>
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant">
+                <span class="text-label-caps font-label-caps text-data-mono">FUSED</span>
+                <div id="fusionFused" class="text-metric-value font-metric-value text-on-surface mt-2">--</div>
+            </div>
+
+            <div class="bg-surface-container rounded-lg p-4 border border-outline-variant">
+                <span class="text-label-caps font-label-caps text-data-mono">CONFIDENCE</span>
+                <div id="fusionConfidence2" class="text-metric-value font-metric-value text-on-surface mt-2">--</div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Alert -->
+    <section class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5 md:p-6">
+
+        <div class="flex justify-between items-start">
+            <div>
+                <span class="text-label-caps font-label-caps text-data-mono">
+                    RESPONSE SIGNAL
+                </span>
+
+                <h2 class="text-section-header font-section-header text-on-background">
+                    Current Alert State
+                </h2>
+            </div>
+
+            <span class="material-symbols-outlined text-risk-high">
+                notifications_active
+            </span>
+        </div>
+
+        <div id="alertContainer" class="border border-outline-variant p-4 rounded-lg mt-4 bg-[#fffaf0]">
+
+            <h3 id="alertTitle" class="text-body-data font-body-data font-bold text-on-background">
+                Monitoring crowd conditions
+            </h3>
+
+            <p id="alertMeta" class="text-label-caps font-label-caps text-data-mono mt-1">
+                No active alert
+            </p>
+
+            <div id="interventionContainer" class="flex flex-col gap-2 mt-3">
+                <div class="bg-white p-3 rounded border border-outline-variant">
+                    <p class="text-body-data font-body-data text-on-surface text-sm font-semibold">
+                        Monitoring current conditions
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pt-2 pb-safe bg-surface border-t border-outline-variant shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-50 h-16">
+
+    <a href="index.html"
+       class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined">sensors</span>
+        <span class="text-label-caps font-label-caps mt-1">Live</span>
+    </a>
+
+    <a href="analysis.html"
+       class="flex flex-col items-center justify-center text-primary bg-primary-container/30 rounded-xl px-4 py-1 scale-95">
+        <span class="material-symbols-outlined">analytics</span>
+        <span class="text-label-caps font-label-caps mt-1">Analysis</span>
+    </a>
+
+    <a href="response.html"
+       class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined">emergency_share</span>
+        <span class="text-label-caps font-label-caps mt-1">Response</span>
+    </a>
+
+</nav>
+
+<script>
+const API_URL = "https://crowdsafe-api.onrender.com/api/live-state";
+const REFRESH_INTERVAL_MS = 1000;
+
+const $ = id => document.getElementById(id);
+
+let crowdChart = null;
+let riskChart = null;
+
+
+function fmt(value, digits = 2) {
+    if (
+        value === null ||
+        value === undefined ||
+        Number.isNaN(Number(value))
+    ) {
+        return "--";
+    }
+
+    return Number(value).toFixed(digits);
+}
+
+
+function text(value) {
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+        return "--";
+    }
+
+    return String(value)
+        .replace(/_/g, " ")
+        .toUpperCase();
+}
+
+
+function risk(value) {
+    return String(value || "LOW").toUpperCase();
+}
+
+
+function zoneName(id) {
+    return String(id || "unknown")
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+
+function escapeHtml(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+
+function riskTheme(value) {
+
+    const current = risk(value);
+
+    if (
+        current === "HIGH" ||
+        current === "CRITICAL"
+    ) {
+        return {
+            card: "bg-red-50 border-red-200",
+            text: "text-red-900",
+            muted: "text-red-700",
+            badge: "bg-red-100 text-red-700 border-red-200",
+            active: "risk-high"
+        };
+    }
+
+    if (
+        current === "MEDIUM" ||
+        current === "MODERATE"
+    ) {
+        return {
+            card: "bg-yellow-50 border-yellow-200",
+            text: "text-yellow-900",
+            muted: "text-yellow-700",
+            badge: "bg-yellow-100 text-yellow-700 border-yellow-200",
+            active: "risk-medium"
+        };
+    }
+
+    return {
+        card: "bg-green-50 border-green-200",
+        text: "text-green-900",
+        muted: "text-green-700",
+        badge: "bg-green-100 text-green-700 border-green-200",
+        active: "risk-low"
+    };
+}
+
+
+function updateRiskColor(element, value) {
+
+    element.classList.remove(
+        "text-green-700",
+        "text-yellow-700",
+        "text-red-700"
+    );
+
+    const current = risk(value);
+
+    if (current === "LOW") {
+        element.classList.add("text-green-700");
+    } else if (
+        current === "MEDIUM" ||
+        current === "MODERATE"
+    ) {
+        element.classList.add("text-yellow-700");
+    } else {
+        element.classList.add("text-red-700");
+    }
+}
+
+
+function renderSummary(data) {
+
+    const overall = data?.overall || {};
+
+    $("overallPeople").textContent =
+        overall.total_people ?? "--";
+
+    $("overallRisk").textContent =
+        risk(overall.risk);
+
+    $("averageSpeed").textContent =
+        fmt(overall.average_speed);
+
+    $("fusionConfidence").textContent =
+        data?.fusion?.confidence == null
+            ? "--"
+            : `${fmt(data.fusion.confidence, 1)}%`;
+
+    $("fusionConfidence2").textContent =
+        data?.fusion?.confidence == null
+            ? "--"
+            : `${fmt(data.fusion.confidence, 1)}%`;
+
+    $("currentFrame").textContent =
+        data?.frame_id ?? "--";
+
+    $("currentFrameLabel").textContent =
+        `Frame ${data?.frame_id ?? "--"}`;
+
+    $("snapshotTrend").textContent =
+        text(overall.trend);
+
+    updateRiskColor(
+        $("overallRisk"),
+        overall.risk
+    );
+
+    const zones = Object.entries(data?.zones || {});
+
+    if (zones.length) {
+
+        const rank = {
+            LOW: 1,
+            MEDIUM: 2,
+            MODERATE: 2,
+            HIGH: 3,
+            CRITICAL: 4
+        };
+
+        const worst = zones.reduce(
+            (best, current) =>
+                (rank[risk(current[1]?.risk)] || 0) >
+                (rank[risk(best[1]?.risk)] || 0)
+                    ? current
+                    : best
+        );
+
+        $("snapshotZone").textContent =
+            zoneName(worst[0]);
+
+    } else {
+        $("snapshotZone").textContent = "--";
+    }
+
+    $("snapshotAlert").textContent =
+        data?.alert?.active
+            ? risk(data.alert.level)
+            : "NONE";
+}
+
+
+function renderPrediction(data) {
+
+    const prediction =
+        data?.prediction || {};
+
+    $("predictionTrend").textContent =
+        text(prediction.trend);
+
+    $("predictionWarning").textContent =
+        text(prediction.warning_level);
+
+    $("predictionText").textContent =
+        prediction.prediction ||
+        "No prediction available.";
+
+    $("timeToCritical").textContent =
+        prediction.time_to_critical_minutes == null
+            ? "N/A"
+            : `${fmt(
+                prediction.time_to_critical_minutes,
+                1
+            )} min`;
+}
+
+
+function renderFusion(data) {
+
+    const fusion =
+        data?.fusion || {};
+
+    $("fusionCctv").textContent =
+        fmt(fusion.cctv);
+
+    $("fusionCellular").textContent =
+        fmt(fusion.cellular);
+
+    $("fusionWifi").textContent =
+        fmt(fusion.wifi_ble);
+
+    $("fusionFused").textContent =
+        fmt(fusion.fused_people);
+}
+
+
+function renderZones(data) {
+
+    const zones =
+        data?.zones || {};
+
+    const entries =
+        Object.entries(zones);
+
+    const container =
+        $("zoneContainer");
+
+    container.innerHTML = "";
+
+    if (!entries.length) {
+
+        container.innerHTML = `
+            <div class="border border-outline-variant rounded-lg p-4 text-data-mono">
+                No zone data available
+            </div>
+        `;
+
+        return;
+    }
+
+    entries.forEach(
+        ([zoneId, zone]) => {
+
+            const theme =
+                riskTheme(zone?.risk);
+
+            const people =
+                zone?.people_count ??
+                zone?.cctv_people ??
+                "--";
+
+            const card =
+                document.createElement("div");
+
+            card.className = `
+                ${theme.card}
+                rounded-xl
+                border
+                shadow-sm
+                p-4
+                flex
+                flex-col
+                gap-3
+                zone-card
+                ${theme.active}
+            `;
+
+            card.innerHTML = `
+                <div class="flex justify-between items-start">
+
+                    <div>
+                        <span class="text-label-caps font-label-caps ${theme.muted}">
+                            ${escapeHtml(zoneName(zoneId))}
+                        </span>
+
+                        <h2 class="text-section-header font-section-header ${theme.text}">
+                            ${escapeHtml(zoneName(zoneId))}
+                        </h2>
+                    </div>
+
+                    <span class="${theme.badge} border px-2 py-1 rounded text-label-caps font-label-caps">
+                        ${escapeHtml(risk(zone?.risk))}
+                    </span>
+
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+
+                    <div>
+                        <span class="text-label-caps font-label-caps ${theme.muted}">
+                            People
+                        </span>
+
+                        <div class="text-metric-value font-metric-value ${theme.text} mt-1">
+                            ${escapeHtml(String(people))}
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="text-label-caps font-label-caps ${theme.muted}">
+                            Density
+                        </span>
+
+                        <div class="text-metric-value font-metric-value ${theme.text} mt-1">
+                            ${escapeHtml(fmt(zone?.density, 3))}
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="text-label-caps font-label-caps ${theme.muted}">
+                            Trend
+                        </span>
+
+                        <div class="text-label-caps font-label-caps ${theme.text} mt-2">
+                            ${escapeHtml(text(zone?.trend))}
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="text-label-caps font-label-caps ${theme.muted}">
+                            Flow/min
+                        </span>
+
+                        <div class="text-metric-value font-metric-value ${theme.text} mt-1">
+                            ${escapeHtml(fmt(zone?.flow_per_minute))}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="border-t border-outline-variant pt-3 grid grid-cols-2 gap-3">
+
+                    <div>
+                        <span class="text-label-caps font-label-caps ${theme.muted}">
+                            Warning
+                        </span>
+
+                        <div class="text-label-caps font-label-caps ${theme.text} mt-1">
+                            ${escapeHtml(text(zone?.warning_level))}
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="text-label-caps font-label-caps ${theme.muted}">
+                            Fusion
+                        </span>
+
+                        <div class="text-metric-value font-metric-value ${theme.text} mt-1">
+                            ${
+                                zone?.fusion_confidence == null
+                                    ? "--"
+                                    : `${fmt(
+                                        zone.fusion_confidence * 100,
+                                        1
+                                      )}%`
+                            }
+                        </div>
+                    </div>
+
+                </div>
+            `;
+
+            card.addEventListener(
+                "click",
+                () => {
+                    document
+                        .querySelectorAll(".zone-card")
+                        .forEach(
+                            item =>
+                                item.classList.remove("active")
+                        );
+
+                    card.classList.add("active");
+
+                    setTimeout(
+                        () =>
+                            card.classList.remove("active"),
+                        300
+                    );
+                }
+            );
+
+            container.appendChild(card);
+        }
+    );
+}
+
+
+function renderAlert(data) {
+
+    const alert =
+        data?.alert || {};
+
+    const active =
+        Boolean(alert.active);
+
+    $("alertTitle").textContent =
+        active
+            ? (
+                alert.message ||
+                "Unusual crowd condition detected"
+            )
+            : "No active alert";
+
+    $("alertMeta").textContent =
+        active
+            ? `${risk(alert.level)} • ${
+                alert.zone
+                    ? zoneName(alert.zone)
+                    : "Venue"
+              }`
+            : "Crowd conditions are being monitored";
+
+    const interventions =
+        Array.isArray(data?.interventions)
+            ? data.interventions
+            : [];
+
+    const container =
+        $("interventionContainer");
+
+    container.innerHTML = "";
+
+    if (!interventions.length) {
+
+        container.innerHTML = `
+            <div class="bg-white p-3 rounded border border-outline-variant">
+                <p class="text-body-data font-body-data text-on-surface text-sm font-semibold">
+                    No additional intervention signal
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    interventions
+        .slice(0, 5)
+        .forEach(
+            (item, index) => {
+
+                const action =
+                    item?.action ||
+                    item?.message ||
+                    "Monitor affected area";
+
+                const priority =
+                    item?.priority ||
+                    "NORMAL";
+
+                const zone =
+                    item?.zone
+                        ? ` • ${zoneName(item.zone)}`
+                        : "";
+
+                container.insertAdjacentHTML(
+                    "beforeend",
+                    `
+                    <div class="bg-white p-3 rounded border border-outline-variant">
+
+                        <p class="text-body-data font-body-data text-on-surface text-sm font-semibold">
+                            ${index + 1}. ${escapeHtml(action)}
+                        </p>
+
+                        <p class="text-label-caps font-label-caps text-data-mono mt-1">
+                            Priority: ${escapeHtml(
+                                String(priority).toUpperCase()
+                            )}${escapeHtml(zone)}
+                        </p>
+
+                    </div>
+                    `
+                );
+            }
+        );
+}
+
+
+function renderCharts(data) {
+
+    const analytics =
+        data?.analytics || {};
+
+    const crowd =
+        Array.isArray(analytics.crowd_history)
+            ? analytics.crowd_history
+            : [];
+
+    const riskHistory =
+        Array.isArray(analytics.risk_history)
+            ? analytics.risk_history
+            : [];
+
+    $("crowdPointCount").textContent =
+        `${crowd.length} points`;
+
+    const labels =
+        crowd.map((_, index) => index + 1);
+
+    if (!crowdChart) {
+
+        crowdChart = new Chart(
+            $("crowdChart"),
+            {
+                type: "line",
+
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            data: crowd,
+                            borderColor: "#334155",
+                            backgroundColor: "rgba(51,65,85,0.08)",
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 2
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Recent updates"
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: "People"
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+    } else {
+
+        crowdChart.data.labels =
+            labels;
+
+        crowdChart.data.datasets[0].data =
+            crowd;
+
+        crowdChart.update("none");
+    }
+
+
+    const riskLabels =
+        riskHistory.map(
+            (_, index) => index + 1
+        );
+
+    if (!riskChart) {
+
+        riskChart = new Chart(
+            $("riskChart"),
+            {
+                type: "line",
+
+                data: {
+                    labels: riskLabels,
+
+                    datasets: [
+                        {
+                            data: riskHistory,
+                            borderColor: "#dc2626",
+                            backgroundColor: "rgba(220,38,38,0.08)",
+                            fill: true,
+                            stepped: true,
+                            pointRadius: 2
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Recent updates"
+                            }
+                        },
+
+                        y: {
+                            min: 0,
+                            max: 4,
+
+                            ticks: {
+                                stepSize: 1,
+
+                                callback: value => ({
+                                    0: "N/A",
+                                    1: "LOW",
+                                    2: "MEDIUM",
+                                    3: "HIGH",
+                                    4: "CRITICAL"
+                                }[value] ?? value)
+                            },
+
+                            title: {
+                                display: true,
+                                text: "Risk"
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+    } else {
+
+        riskChart.data.labels =
+            riskLabels;
+
+        riskChart.data.datasets[0].data =
+            riskHistory;
+
+        riskChart.update("none");
+    }
+}
+
+
+async function fetchLiveState() {
+
+    try {
+
+        const response =
+            await fetch(
+                API_URL,
+                {
+                    cache: "no-store"
+                }
+            );
+
+        if (!response.ok) {
+            throw new Error(
+                `HTTP ${response.status}`
+            );
+        }
+
+        const data =
+            await response.json();
+
+        renderSummary(data);
+        renderPrediction(data);
+        renderFusion(data);
+        renderZones(data);
+        renderAlert(data);
+        renderCharts(data);
+
+        $("lastUpdated").textContent =
+            data?.system?.last_update
+                ? `Updated ${data.system.last_update}`
+                : "Waiting for update...";
+
+        $("apiError").classList.remove("show");
+
+    } catch (error) {
+
+        console.error(
+            "CrowdSafe API error:",
+            error
+        );
+
+        $("apiError").classList.add("show");
+    }
+}
+
+
+fetchLiveState();
+
+setInterval(
+    fetchLiveState,
+    REFRESH_INTERVAL_MS
+);
+</script>
+
+</body>
+</html>
