@@ -26,8 +26,8 @@ RISK_SCORE = {
 
 HISTORY_MAX = 120
 
-# How often the public API advances to the next recorded frame.
-# 0.75 seconds gives a visibly changing dashboard without being too fast.
+# Public-demo replay speed.
+# Every 0.75 seconds, the API advances to the next recorded frame.
 REPLAY_INTERVAL_SECONDS = 0.75
 
 
@@ -36,30 +36,18 @@ class LiveStateStore:
         self._lock = threading.Lock()
 
         self._latest: dict[str, Any] | None = None
-
-        self._crowd_history: deque[int] = deque(
-            maxlen=HISTORY_MAX
-        )
-
-        self._risk_history: deque[int] = deque(
-            maxlen=HISTORY_MAX
-        )
+        self._crowd_history: deque[int] = deque(maxlen=HISTORY_MAX)
+        self._risk_history: deque[int] = deque(maxlen=HISTORY_MAX)
 
         self._updated_at: float | None = None
-
         self._frames_received = 0
-
         self._pipeline_active = False
-
         self._started_at = time.time()
 
-        # Replay state used when the real CCTV pipeline is not running.
+        # Replay state for public deployment.
         self._fallback_loaded = False
         self._replay_data: list[dict[str, Any]] = []
-        self._replay_index = -1
-
-        self._replay_thread: threading.Thread | None = None
-        self._replay_stop_event = threading.Event()
+        self._last_replay_index: int | None = None
 
     # ------------------------------------------------------------------
     # REAL LIVE PIPELINE SUPPORT
@@ -69,8 +57,8 @@ class LiveStateStore:
         """
         Called by the real CCTV pipeline.
 
-        When the actual pipeline is connected, replay automatically stops
-        being the source of truth.
+        When the real pipeline sends data, that data becomes the
+        source of truth and replay is automatically bypassed.
         """
         with self._lock:
             self._latest = live_result
@@ -81,26 +69,19 @@ class LiveStateStore:
             overall = live_result.get("overall", {})
 
             people = overall.get("total_people")
-
             if people is not None:
-                self._crowd_history.append(
-                    int(people)
-                )
+                self._crowd_history.append(int(people))
 
             risk_score = RISK_SCORE.get(
-                str(
-                    overall.get("risk", "")
-                ).upper(),
+                str(overall.get("risk", "")).upper(),
                 0,
             )
 
-            self._risk_history.append(
-                risk_score
-            )
+            self._risk_history.append(risk_score)
 
     def mark_stopped(self) -> None:
         """
-        Marks the actual CCTV pipeline as stopped.
+        Marks the real CCTV pipeline as stopped.
         """
         with self._lock:
             self._pipeline_active = False
@@ -111,12 +92,11 @@ class LiveStateStore:
 
     def _load_fallback(self) -> None:
         """
-        Loads the complete saved CCTV result sequence once.
+        Load all recorded CCTV-analysis frames once.
 
-        Unlike the old implementation, this does NOT jump directly to
-        the last frame.
+        We intentionally keep the complete list because the public
+        demo replays these frames over time.
         """
-
         if self._fallback_loaded:
             return
 
@@ -129,148 +109,125 @@ class LiveStateStore:
                     encoding="utf-8"
                 )
             )
-
-        except (
-            json.JSONDecodeError,
-            OSError,
-        ):
+        except (json.JSONDecodeError, OSError):
             return
 
         if not isinstance(data, list):
             return
 
         valid_frames = [
-            entry
-            for entry in data
-            if isinstance(entry, dict)
+            item
+            for item in data
+            if isinstance(item, dict)
         ]
 
         if not valid_frames:
             return
 
-        with self._lock:
-            self._replay_data = valid_frames
-            self._replay_index = -1
-            self._fallback_loaded = True
+        self._replay_data = valid_frames
+        self._fallback_loaded = True
+        self._last_replay_index = None
 
-    def _record_frame_locked(
+    def _update_history_locked(
         self,
-        frame: dict[str, Any],
+        current_index: int,
     ) -> None:
         """
-        Updates the state/history using one replayed frame.
+        Build the analytics history around the current replay position.
 
         Caller must hold self._lock.
         """
+        self._crowd_history.clear()
+        self._risk_history.clear()
+
+        if not self._replay_data:
+            return
+
+        history_count = min(
+            HISTORY_MAX,
+            len(self._replay_data),
+        )
+
+        start_index = current_index - history_count + 1
+
+        for offset in range(history_count):
+            index = (
+                start_index + offset
+            ) % len(self._replay_data)
+
+            frame = self._replay_data[index]
+
+            overall = frame.get(
+                "overall",
+                {},
+            )
+
+            people = overall.get(
+                "total_people"
+            )
+
+            if people is not None:
+                self._crowd_history.append(
+                    int(people)
+                )
+
+            risk_score = RISK_SCORE.get(
+                str(
+                    overall.get(
+                        "risk",
+                        "",
+                    )
+                ).upper(),
+                0,
+            )
+
+            self._risk_history.append(
+                risk_score
+            )
+
+    def _advance_replay_locked(self) -> None:
+        """
+        Select the replay frame based on elapsed server time.
+
+        This is deliberately time-based rather than thread-based so it
+        behaves reliably on hosted services such as Render.
+        """
+        if self._pipeline_active:
+            return
+
+        if not self._replay_data:
+            return
+
+        elapsed = max(
+            0.0,
+            time.time() - self._started_at,
+        )
+
+        current_index = (
+            int(
+                elapsed
+                / REPLAY_INTERVAL_SECONDS
+            )
+            % len(self._replay_data)
+        )
+
+        # Don't rebuild state if the replay frame hasn't changed.
+        if current_index == self._last_replay_index:
+            return
+
+        self._last_replay_index = current_index
+
+        frame = self._replay_data[
+            current_index
+        ]
 
         self._latest = frame
-
+        self._updated_at = time.time()
         self._frames_received += 1
 
-        self._updated_at = time.time()
-
-        overall = frame.get(
-            "overall",
-            {},
+        self._update_history_locked(
+            current_index
         )
-
-        people = overall.get(
-            "total_people"
-        )
-
-        if people is not None:
-            self._crowd_history.append(
-                int(people)
-            )
-
-        risk_score = RISK_SCORE.get(
-            str(
-                overall.get(
-                    "risk",
-                    "",
-                )
-            ).upper(),
-            0,
-        )
-
-        self._risk_history.append(
-            risk_score
-        )
-
-    def _replay_worker(self) -> None:
-        """
-        Continuously advances through the saved CCTV analysis frames.
-
-        This is used by the public deployment when the actual CV
-        pipeline is not running on the server.
-        """
-
-        while not self._replay_stop_event.is_set():
-
-            with self._lock:
-
-                # If the real pipeline is active, don't overwrite it.
-                if self._pipeline_active:
-                    pass
-
-                elif (
-                    self._fallback_loaded
-                    and self._replay_data
-                ):
-                    self._replay_index += 1
-
-                    if (
-                        self._replay_index
-                        >= len(self._replay_data)
-                    ):
-                        self._replay_index = 0
-
-                    frame = self._replay_data[
-                        self._replay_index
-                    ]
-
-                    self._record_frame_locked(
-                        frame
-                    )
-
-            self._replay_stop_event.wait(
-                REPLAY_INTERVAL_SECONDS
-            )
-
-    def start_replay(self) -> None:
-        """
-        Loads replay data and starts the replay thread once.
-        """
-
-        self._load_fallback()
-
-        with self._lock:
-
-            if not self._replay_data:
-                return
-
-            if (
-                self._replay_thread is not None
-                and self._replay_thread.is_alive()
-            ):
-                return
-
-            self._replay_stop_event.clear()
-
-            self._replay_thread = threading.Thread(
-                target=self._replay_worker,
-                name="crowdsafe-replay",
-                daemon=True,
-            )
-
-            self._replay_thread.start()
-
-    def stop_replay(self) -> None:
-        """
-        Stops the replay worker.
-        """
-
-        self._replay_stop_event.set()
 
     # ------------------------------------------------------------------
     # SNAPSHOT
@@ -278,15 +235,16 @@ class LiveStateStore:
 
     def snapshot(self) -> dict[str, Any]:
         """
-        Returns the current state.
+        Return the current live/replay state.
 
-        Replay is started automatically when the real pipeline isn't
-        active.
+        If a real CCTV pipeline isn't connected, the API automatically
+        replays the stored CCTV results.
         """
-
-        self.start_replay()
-
         with self._lock:
+            if not self._fallback_loaded:
+                self._load_fallback()
+
+            self._advance_replay_locked()
 
             latest = (
                 dict(self._latest)
@@ -320,21 +278,17 @@ store = LiveStateStore()
 def _worst_zone(
     zones: dict[str, Any],
 ) -> tuple[str, dict[str, Any]] | None:
-
     best: tuple[
         str,
         dict[str, Any],
     ] | None = None
 
     for zone_id, zone in zones.items():
-
         if best is None:
-
             best = (
                 zone_id,
                 zone,
             )
-
             continue
 
         current_score = zone.get(
@@ -348,7 +302,6 @@ def _worst_zone(
         )
 
         if current_score > best_score:
-
             best = (
                 zone_id,
                 zone,
@@ -360,7 +313,6 @@ def _worst_zone(
 def _aggregate_fusion(
     raw: dict[str, Any],
 ) -> dict[str, Any]:
-
     sources = raw.get(
         "source_inputs",
         {},
@@ -419,9 +371,7 @@ def _aggregate_fusion(
             )
         )
         for item in fused.values()
-        if item.get(
-            "confidence"
-        ) is not None
+        if item.get("confidence") is not None
     ]
 
     return {
@@ -459,9 +409,7 @@ def _aggregate_fusion(
 
 
 def build_frontend_state() -> dict[str, Any]:
-
     snap = store.snapshot()
-
     raw = snap["latest"]
 
     system: dict[str, Any] = {
@@ -477,7 +425,6 @@ def build_frontend_state() -> dict[str, Any]:
     }
 
     if raw is None:
-
         return {
             "mode": "waiting",
             "overall": {
@@ -519,7 +466,6 @@ def build_frontend_state() -> dict[str, Any]:
     zones_out: dict[str, Any] = {}
 
     for zone_id, zone in zones_raw.items():
-
         flow = zone.get(
             "flow"
         ) or {}
@@ -552,7 +498,9 @@ def build_frontend_state() -> dict[str, Any]:
             else None
         ),
         "prediction": (
-            worst[1].get("prediction")
+            worst[1].get(
+                "prediction"
+            )
             if worst
             else None
         ),
@@ -577,15 +525,12 @@ def build_frontend_state() -> dict[str, Any]:
             if snap["pipeline_active"]
             else "replay"
         ),
-
         "timestamp": raw.get(
             "timestamp"
         ),
-
         "frame_id": raw.get(
             "frame_id"
         ),
-
         "overall": {
             "risk": raw.get(
                 "overall",
@@ -593,61 +538,47 @@ def build_frontend_state() -> dict[str, Any]:
             ).get(
                 "risk"
             ),
-
             "total_people": raw.get(
                 "overall",
                 {},
             ).get(
                 "total_people"
             ),
-
             "average_speed": raw.get(
                 "overall",
                 {},
             ).get(
                 "average_speed"
             ),
-
             "trend": overall_trend,
         },
-
         "zones": zones_out,
-
         "cctv": raw.get(
             "cctv"
         ),
-
         "fusion": _aggregate_fusion(
             raw
         ),
-
         "prediction": prediction,
-
         "alert": raw.get(
             "alert"
         ),
-
         "interventions": raw.get(
             "interventions",
             [],
         ),
-
         "source_inputs": raw.get(
             "source_inputs"
         ),
-
         "analytics": {
             "crowd_history": snap[
                 "crowd_history"
             ],
-
             "risk_history": snap[
                 "risk_history"
             ],
         },
-
         "system": system,
-
         "health": _health_payload(
             snap
         ),
@@ -662,18 +593,15 @@ def build_frontend_state() -> dict[str, Any]:
 def _health_payload(
     snap: dict[str, Any],
 ) -> dict[str, Any]:
-
     updated = snap[
         "updated_at"
     ]
 
     return {
         "status": "ok",
-
         "pipeline_active": snap[
             "pipeline_active"
         ],
-
         "mode": (
             "live"
             if snap["pipeline_active"]
@@ -683,13 +611,10 @@ def _health_payload(
                 else "waiting"
             )
         ),
-
         "frames_processed": snap[
             "frames_received"
         ],
-
         "last_update_epoch": updated,
-
         "last_update_age_seconds": (
             round(
                 time.time() - updated,
@@ -698,7 +623,6 @@ def _health_payload(
             if updated
             else None
         ),
-
         "uptime_seconds": round(
             time.time()
             - snap["started_at"],
@@ -717,7 +641,6 @@ app = FastAPI(
     version="1.0.0",
 )
 
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -730,7 +653,6 @@ app.add_middleware(
     "/api/live-state"
 )
 def get_live_state() -> JSONResponse:
-
     return JSONResponse(
         build_frontend_state()
     )
@@ -740,7 +662,6 @@ def get_live_state() -> JSONResponse:
     "/health"
 )
 def get_health() -> JSONResponse:
-
     return JSONResponse(
         _health_payload(
             store.snapshot()
@@ -760,7 +681,6 @@ def start_api_server(
     host: str = "127.0.0.1",
     port: int = 8000,
 ) -> bool:
-
     if not _server_started.acquire(
         blocking=False
     ):
@@ -794,7 +714,6 @@ def start_api_server(
 
 
 if __name__ == "__main__":
-
     uvicorn.run(
         app,
         host="127.0.0.1",
