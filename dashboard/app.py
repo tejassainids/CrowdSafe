@@ -118,4 +118,5 @@ st.dataframe(rows, use_container_width=True, hide_index=True)
 winner = next(item for item in data["comparisons"] if item["recommended"])
 st.success(f'RECOMMEND: {winner["label"]}. It has the lowest future peak density, sustained density exposure, and remaining bottleneck occupancy.')
 st.metric("Improvement vs No Action", f'{demo["comparison_vs_no_action"]["density_exposure_improvement_pct"]:.2f}% lower density exposure')
-st.caption(data["unavailable_note"])
+if data["unavailable_note"]:
+    st.caption(data["unavailable_note"])

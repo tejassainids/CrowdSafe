@@ -1,4 +1,8 @@
 """Forward-looking changes used by prevention-engine counterfactual branches."""
+import copy
+
+import numpy as np
+
 from .models import Intervention
 
 NO_ACTION = Intervention("NO_ACTION", "Continue the current spawn and routing policy.")
@@ -14,12 +18,6 @@ OPEN_ALTERNATE_EXIT = Intervention(
     "OPEN_ALTERNATE_EXIT",
     "Route future arrivals to the alternate downstream exit.",
 )
-
-UNAVAILABLE_REASON = (
-    "NOT_EVALUABLE: the current simulator has no downstream route-choice or exit-capacity "
-    "model, so opening an alternate exit cannot be evaluated faithfully."
-)
-
 
 def candidates() -> list[Intervention]:
     return [NO_ACTION, REDIRECT_GATE_B_TO_GATE_C, RESTRICT_GATE_A, OPEN_ALTERNATE_EXIT]
@@ -44,5 +42,13 @@ def apply(intervention: Intervention, snapshot) -> None:
         venue.route_templates["gate_b"] = [gate_c.position, venue.alternate_exit_point]
         return
     if intervention.action == OPEN_ALTERNATE_EXIT.action:
-        raise NotImplementedError(UNAVAILABLE_REASON)
+        # This deliberately models route selection only, not new exit capacity or queues.
+        # A separate RNG copy keeps future spawn randomness identical across branches.
+        venue.exit_split_ratio = 0.5
+        assignment_rng = np.random.default_rng()
+        assignment_rng.bit_generator.state = copy.deepcopy(snapshot.rng_state)
+        active_indices = np.flatnonzero(snapshot.population.active)
+        use_alternate = assignment_rng.random(len(active_indices)) < venue.exit_split_ratio
+        snapshot.population.waypoints[active_indices[use_alternate], 1] = venue.alternate_exit_point
+        return
     raise ValueError(f"Unknown intervention: {intervention.action}")

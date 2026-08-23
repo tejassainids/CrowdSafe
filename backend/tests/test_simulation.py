@@ -2,7 +2,13 @@ import unittest
 
 import numpy as np
 
-from backend.simulation.engine import Population, compute_crowd_state, run_simulation
+from backend.simulation.engine import (
+    Population,
+    compute_crowd_state,
+    create_initial_snapshot,
+    run_simulation,
+    simulate_from_snapshot,
+)
 from backend.simulation.models import Zone
 from backend.simulation.scenario import (
     NOMINAL_BOTTLENECK_CAPACITY,
@@ -67,6 +73,25 @@ class SimulationTests(unittest.TestCase):
         after_distance = np.linalg.norm(pop.positions[0] - np.array((10.0, 0.0)))
         self.assertGreater(pop.positions[0, 0], 0.0)
         self.assertLess(after_distance, before_distance)
+
+    def test_waypoint_overrides_are_opt_in_and_default_to_existing_behavior(self):
+        initial = create_initial_snapshot(self.venue, seed=3, max_agents=80)
+        normal_history, normal_final = simulate_from_snapshot(initial, duration_s=5.0)
+        empty_history, empty_final = simulate_from_snapshot(initial, duration_s=5.0, waypoint_overrides=[])
+        self.assertEqual(normal_history, empty_history)
+        self.assertTrue(np.array_equal(normal_final.population.positions, empty_final.population.positions))
+        self.assertTrue(np.array_equal(normal_final.population.waypoints, empty_final.population.waypoints))
+
+    def test_waypoint_override_retargets_then_restores_first_leg_agents(self):
+        initial = create_initial_snapshot(self.venue, seed=3, max_agents=10)
+        initial.population.spawn((5.0, 25.0), [self.venue.bottleneck_waypoint, self.venue.exit_point], 1.3)
+        _, final = simulate_from_snapshot(
+            initial,
+            duration_s=1.0,
+            waypoint_overrides=[(0.0, 0.5, (35.0, 5.0))],
+        )
+        self.assertEqual(final.venue.bottleneck_waypoint, self.venue.bottleneck_waypoint)
+        self.assertTrue(np.array_equal(final.population.waypoints[0, 0], self.venue.bottleneck_waypoint))
 
 
 if __name__ == "__main__":

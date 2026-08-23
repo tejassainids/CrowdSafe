@@ -9,12 +9,8 @@ ACTION_LABELS = {
     "REDIRECT_GATE_B_TO_GATE_C": "Redirect Gate B → Gate C",
     "RESTRICT_GATE_A": "Restrict Gate A",
     "NO_ACTION": "No Action",
+    "OPEN_ALTERNATE_EXIT": "Open Alternate Exit",
 }
-
-UNAVAILABLE_NOTE = (
-    "Alternate exit: not currently evaluable because this simulator does not yet model "
-    "downstream route choice or exit capacity."
-)
 
 
 def action_label(action: str) -> str:
@@ -71,5 +67,5 @@ def build_canonical_dashboard_data() -> dict:
         "demo": demo,
         "venue": venue,
         "comparisons": comparisons,
-        "unavailable_note": UNAVAILABLE_NOTE,
+        "unavailable_note": None,
     }

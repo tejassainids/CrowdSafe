@@ -52,7 +52,16 @@ class Venue:
     exit_point: tuple            # (x, y) — final destination
     route_templates: dict = field(default_factory=dict)  # gate_id -> future-spawn waypoint list
     alternate_exit_point: tuple | None = None
+    exit_split_ratio: float = 0.0  # fraction of future routes using the alternate exit
 
-    def route_for_gate(self, gate_id: str) -> list:
+    def route_for_gate(self, gate_id: str, rng=None) -> list:
         """Return the route assigned to agents spawned at a gate from this point forward."""
-        return self.route_templates.get(gate_id, [self.bottleneck_waypoint, self.exit_point])
+        route = list(self.route_templates.get(gate_id, [self.bottleneck_waypoint, self.exit_point]))
+        if (
+            self.exit_split_ratio > 0.0
+            and self.alternate_exit_point is not None
+            and rng is not None
+            and rng.random() < self.exit_split_ratio
+        ):
+            route[-1] = self.alternate_exit_point
+        return route

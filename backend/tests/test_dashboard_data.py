@@ -24,10 +24,10 @@ class DashboardDataTests(unittest.TestCase):
         self.assertNotIn("interventions", detection)
         self.assertEqual(detection["current_bottleneck_density"], 3.4375)
 
-    def test_adapter_excludes_unsupported_intervention(self):
+    def test_adapter_includes_evaluable_alternate_exit(self):
         actions = [item["action"] for item in self.data["comparisons"]]
-        self.assertNotIn("OPEN_ALTERNATE_EXIT", actions)
-        self.assertIn("not currently evaluable", self.data["unavailable_note"].lower())
+        self.assertIn("OPEN_ALTERNATE_EXIT", actions)
+        self.assertIsNone(self.data["unavailable_note"])
 
     def test_adapter_marks_canonical_recommendation(self):
         winner = next(item for item in self.data["comparisons"] if item["recommended"])

@@ -17,9 +17,9 @@ class CanonicalDemoTests(unittest.TestCase):
         self.assertEqual(self.first["current_risk_state"], "HIGH")
         self.assertGreaterEqual(self.first["current_bottleneck_density"], 2.5)
 
-    def test_demo_contains_only_evaluable_interventions(self):
+    def test_demo_contains_all_evaluable_interventions(self):
         actions = [item["action"] for item in self.first["interventions"]]
-        self.assertNotIn("OPEN_ALTERNATE_EXIT", actions)
+        self.assertIn("OPEN_ALTERNATE_EXIT", actions)
         self.assertIn("NO_ACTION", actions)
 
     def test_demo_recommendation_is_consistent_with_ranked_results(self):

@@ -11,7 +11,7 @@ from backend.simulation.engine import (
     create_initial_snapshot,
     simulate_from_snapshot,
 )
-from .interventions import NO_ACTION, OPEN_ALTERNATE_EXIT, UNAVAILABLE_REASON, apply, candidates
+from .interventions import NO_ACTION, apply, candidates
 from .models import CandidateResult, OutcomeMetrics, Recommendation
 
 BOTTLENECK_ZONE_ID = "bottleneck"
@@ -111,15 +111,6 @@ def _validate_state_matches_snapshot(current_state, snapshot: SimulationSnapshot
 def _evaluate(intervention, snapshot: SimulationSnapshot, current_state, horizon_s: float, dt: float):
     branch = snapshot.clone()
     fingerprint = snapshot_fingerprint(branch)
-    if intervention.action == OPEN_ALTERNATE_EXIT.action:
-        return CandidateResult(
-            intervention=intervention,
-            metrics=None,
-            ranking_key=(float("inf"),),
-            start_state_fingerprint=fingerprint,
-            status="NOT_EVALUABLE",
-            unavailable_reason=UNAVAILABLE_REASON,
-        )
     initial_exited = branch.population.n_exited
     apply(intervention, branch)
     history, final_snapshot = simulate_from_snapshot(branch, horizon_s, dt)

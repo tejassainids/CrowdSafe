@@ -1,7 +1,7 @@
 import unittest
 
 from backend.prevention.engine import recommend_intervention
-from backend.prevention.interventions import NO_ACTION, OPEN_ALTERNATE_EXIT
+from backend.prevention.interventions import NO_ACTION, OPEN_ALTERNATE_EXIT, apply
 from backend.simulation.engine import compute_crowd_state, create_initial_snapshot, simulate_from_snapshot
 from backend.simulation.scenario import build_default_scenario
 
@@ -85,13 +85,37 @@ class PreventionEngineTests(unittest.TestCase):
     def test_no_action_wins_a_genuine_evaluated_tie(self):
         self.assertEqual(self.recommendation.recommended_action, NO_ACTION.action)
 
-    def test_alternate_exit_is_not_evaluable(self):
-        result = next(
+    def test_alternate_exit_is_evaluable_and_changes_route_outcome(self):
+        alternate = next(
             result for result in self.recommendation.ranked_alternatives
             if result.intervention.action == OPEN_ALTERNATE_EXIT.action
         )
-        self.assertEqual(result.status, "NOT_EVALUABLE")
-        self.assertIsNone(result.metrics)
+        no_action = next(
+            result for result in self.recommendation.ranked_alternatives
+            if result.intervention.action == NO_ACTION.action
+        )
+        self.assertEqual(alternate.status, "EVALUATED")
+        self.assertIsNotNone(alternate.metrics)
+        self.assertNotEqual(alternate.metrics.exits_during_horizon, no_action.metrics.exits_during_horizon)
+        self.assertLessEqual(
+            abs(alternate.metrics.post_decision_peak_density - no_action.metrics.post_decision_peak_density),
+            0.25,
+        )
+
+    def test_alternate_exit_preserves_population_conservation(self):
+        branch = self.snapshot.clone()
+        apply(OPEN_ALTERNATE_EXIT, branch)
+        _, final = simulate_from_snapshot(branch, duration_s=10.0)
+        self.assertEqual(
+            final.population.n_spawned,
+            int(final.population.active.sum()) + final.population.n_exited,
+        )
+
+    def test_alternate_exit_is_deterministic(self):
+        repeat = recommend_intervention(self.state, self.snapshot, horizon_s=10.0)
+        first = next(r for r in self.recommendation.ranked_alternatives if r.intervention.action == OPEN_ALTERNATE_EXIT.action)
+        second = next(r for r in repeat.ranked_alternatives if r.intervention.action == OPEN_ALTERNATE_EXIT.action)
+        self.assertEqual(first.metrics, second.metrics)
 
 
 if __name__ == "__main__":
