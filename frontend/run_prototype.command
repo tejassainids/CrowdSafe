@@ -1,34 +1,58 @@
 #!/bin/bash
-set -u
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT"
 
-echo "Starting CrowdSafe prototype..."
+cd "$(dirname "$0")/.."
 
-# Backend/CCTV: replay in short runs so the demo keeps producing live API data.
-(
-  while true; do
-    PYTHONPATH="$ROOT" python3 scripts/run_live_cctv.py --max-frames 250
-    sleep 1
-  done
-) &
-BACKEND_LOOP=$!
+echo ""
+echo "======================================"
+echo "       Starting CrowdSafe"
+echo "======================================"
+echo ""
 
-python3 -m http.server 5500 --directory "$ROOT/frontend" >/tmp/crowdsafe_frontend.log 2>&1 &
+# Start FastAPI + CCTV pipeline
+PYTHONPATH="$(pwd)" python3 scripts/run_live_cctv.py --max-frames 250 &
+BACKEND_PID=$!
+
+sleep 3
+
+# Start frontend server
+python3 -m http.server 5500 --directory frontend &
 FRONTEND_PID=$!
 
-streamlit run dashboard/app.py --server.headless true >/tmp/crowdsafe_streamlit.log 2>&1 &
-SIM_PID=$!
+sleep 2
 
-sleep 4
+# Start Simulation 2.0
+python3 -m streamlit run dashboard/app.py --server.headless true &
+SIMULATION_PID=$!
+
+sleep 5
+
+# Open CrowdSafe
 open "http://127.0.0.1:5500/index.html"
 
-echo "CrowdSafe is running."
+echo ""
+echo "======================================"
+echo "        CrowdSafe is Running"
+echo "======================================"
+echo ""
 echo "Frontend:   http://127.0.0.1:5500"
-echo "API:        http://127.0.0.1:8000/api/live-state"
+echo "API:        http://127.0.0.1:8000"
 echo "Simulation: http://127.0.0.1:8501"
 echo ""
-echo "Press Ctrl+C in this window to stop the prototype."
+echo "Press Ctrl+C to stop everything."
+echo "======================================"
+echo ""
 
-trap 'kill "$BACKEND_LOOP" "$FRONTEND_PID" "$SIM_PID" 2>/dev/null; exit 0' INT TERM
+cleanup() {
+    echo ""
+    echo "Stopping CrowdSafe..."
+
+    kill "$BACKEND_PID" 2>/dev/null
+    kill "$FRONTEND_PID" 2>/dev/null
+    kill "$SIMULATION_PID" 2>/dev/null
+
+    exit 0
+}
+
+trap cleanup INT TERM
+
 wait
