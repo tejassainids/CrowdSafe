@@ -374,6 +374,63 @@ def _aggregate_fusion(
         if item.get("confidence") is not None
     ]
 
+    # Calculate source agreement.
+    # If the independent estimates differ, confidence decreases.
+    agreement_scores = []
+
+    for source in sources.values():
+
+        values = [
+            float(source.get("cctv", 0.0)),
+            float(source.get("cellular", 0.0)),
+            float(source.get("wifi_ble", 0.0)),
+        ]
+
+        mean_value = sum(values) / len(values)
+
+        if mean_value <= 0:
+            continue
+
+        spread = (
+            max(values) - min(values)
+        ) / mean_value
+
+        agreement = max(
+            0.0,
+            min(
+                1.0,
+                1.0 - spread
+            ),
+        )
+
+        agreement_scores.append(
+            agreement
+        )
+
+    if confidences:
+        base_confidence = min(
+            confidences
+        )
+    else:
+        base_confidence = 0.0
+
+    if agreement_scores:
+        source_agreement = sum(
+            agreement_scores
+        ) / len(
+            agreement_scores
+        )
+    else:
+        source_agreement = 0.0
+
+    # Combine model confidence with agreement
+    # between independent sensing sources.
+    final_confidence = (
+        base_confidence *
+        source_agreement *
+        100
+    )
+
     return {
         "cctv": round(
             cctv_total,
@@ -393,7 +450,7 @@ def _aggregate_fusion(
         ),
         "confidence": (
             round(
-                min(confidences) * 100,
+                final_confidence,
                 1,
             )
             if confidences
@@ -401,7 +458,6 @@ def _aggregate_fusion(
         ),
         "per_zone": fused,
     }
-
 
 # ----------------------------------------------------------------------
 # FRONTEND STATE

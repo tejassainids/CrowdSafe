@@ -1,50 +1,200 @@
-
 <!DOCTYPE html>
 
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
 
 <title>CrowdSafe - Response</title>
 
-<link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 
-<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 
-<link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap"
-    rel="stylesheet"
->
+<script id="tailwind-config">
+tailwind.config = {
+    darkMode: "class",
+    theme: {
+        extend: {
+            colors: {
+                "surface-variant": "#f1f0e6",
+                "risk-low": "#16a34a",
+                "inverse-surface": "#1e293b",
+                "surface-container": "#f8f7ed",
+                "on-secondary-container": "#004119",
+                "on-error-container": "#93000a",
+                "on-background": "#0f172a",
+                "secondary-fixed": "#6bff8f",
+                "surface-container-highest": "#e5e4d9",
+                "data-mono": "#475569",
+                "on-surface-variant": "#475569",
+                "background": "#fdfcf0",
+                "secondary": "#15803d",
+                "annotation-yellow": "#eab308",
+                "on-secondary-fixed": "#002109",
+                "error": "#dc2626",
+                "risk-medium": "#d97706",
+                "on-primary-fixed-variant": "#3f465c",
+                "outline-variant": "#d1d5db",
+                "surface-container-high": "#f5f4ea",
+                "on-tertiary-fixed": "#271901",
+                "primary-fixed-dim": "#bec6e0",
+                "on-tertiary-fixed-variant": "#574425",
+                "secondary-fixed-dim": "#4ae176",
+                "inverse-on-surface": "#f1f5f9",
+                "primary": "#334155",
+                "secondary-container": "#bbf7d0",
+                "risk-high": "#dc2626",
+                "tertiary-container": "#fef3c7",
+                "on-primary-container": "#1e293b",
+                "surface": "#fdfcf0",
+                "surface-dim": "#f8f7ed",
+                "surface-container-lowest": "#ffffff",
+                "tertiary-fixed-dim": "#dec29a",
+                "on-tertiary-container": "#957d5a",
+                "primary-fixed": "#dae2fd",
+                "primary-container": "#e2e8f0",
+                "inverse-primary": "#cbd5e1",
+                "tertiary": "#dec29a",
+                "on-primary": "#ffffff",
+                "error-container": "#fee2e2",
+                "on-primary-fixed": "#131b2e",
+                "surface-tint": "#334155",
+                "outline": "#94a3b8",
+                "surface-container-low": "#faf9ef",
+                "surface-elevated": "#ffffff",
+                "on-surface": "#0f172a",
+                "on-secondary-fixed-variant": "#005321",
+                "surface-bright": "#fdfcf0",
+                "on-secondary": "#ffffff",
+                "tertiary-fixed": "#fcdeb5",
+                "on-tertiary": "#ffffff",
+                "on-error": "#ffffff"
+            },
 
-<link
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-    rel="stylesheet"
->
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+
+            "spacing": {
+                "gutter": "16px",
+                "margin": "24px",
+                "container-max": "1440px",
+                "stack-md": "12px",
+                "unit": "4px",
+                "stack-tight": "4px"
+            },
+
+            "fontFamily": {
+                "display-risk": ["Inter"],
+                "body-data": ["Inter"],
+                "section-header": ["Inter"],
+                "metric-value": ["JetBrains Mono"],
+                "headline-lg": ["Inter"],
+                "label-caps": ["JetBrains Mono"]
+            },
+
+            "fontSize": {
+                "display-risk": [
+                    "48px",
+                    {
+                        lineHeight: "48px",
+                        letterSpacing: "-0.04em",
+                        fontWeight: "800"
+                    }
+                ],
+
+                "body-data": [
+                    "16px",
+                    {
+                        lineHeight: "24px",
+                        fontWeight: "400"
+                    }
+                ],
+
+                "section-header": [
+                    "18px",
+                    {
+                        lineHeight: "24px",
+                        fontWeight: "600"
+                    }
+                ],
+
+                "metric-value": [
+                    "20px",
+                    {
+                        lineHeight: "24px",
+                        fontWeight: "600"
+                    }
+                ],
+
+                "headline-lg": [
+                    "32px",
+                    {
+                        lineHeight: "40px",
+                        fontWeight: "700"
+                    }
+                ],
+
+                "label-caps": [
+                    "12px",
+                    {
+                        lineHeight: "16px",
+                        letterSpacing: "0.1em",
+                        fontWeight: "700"
+                    }
+                ],
+
+                "headline-lg-mobile": [
+                    "24px",
+                    {
+                        lineHeight: "32px",
+                        fontWeight: "700"
+                    }
+                ]
+            }
+        }
+    }
+}
+</script>
 
 <style>
 body {
-    background: #fdfcf0;
+    background-color: #fdfcf0;
     color: #0f172a;
 }
 
 .response-card {
     transition:
         transform 0.18s ease,
-        box-shadow 0.18s ease,
-        border-color 0.18s ease;
+        box-shadow 0.18s ease;
 }
 
 .response-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.09);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+.nav-card {
+    text-decoration: none;
+}
+
+.nav-arrow {
+    transition: transform 0.18s ease;
+}
+
+.nav-card:hover .nav-arrow {
+    transform: translateX(4px);
 }
 
 .alert-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -57,7 +207,7 @@ body {
 }
 
 .action-item:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
 }
 
@@ -69,159 +219,136 @@ body {
     );
 }
 
-.nav-card {
-    text-decoration: none;
-}
+@media (prefers-reduced-motion: reduce) {
+    .response-card,
+    .action-item {
+        transition: none;
+    }
 
-.nav-card:hover .nav-arrow {
-    transform: translateX(4px);
-}
-
-.nav-arrow {
-    transition: transform 0.18s ease;
-}
-
-@media (max-width: 768px) {
-    .desktop-nav {
-        display: none;
+    .response-card:hover,
+    .action-item:hover {
+        transform: none;
     }
 }
 </style>
 
 </head>
 
-<body class="antialiased min-h-screen">
+<body class="antialiased min-h-screen flex flex-col pb-20 md:pb-0">
 
-<header class="bg-surface backdrop-blur border-b border-slate-200 shadow-sm sticky top-0 z-50">
+<!-- TopAppBar -->
+
+<header class="bg-surface shadow-sm border-b border-outline-variant flex justify-between items-center w-full px-margin py-4 fixed top-0 z-50">
 
 
-<div class="max-w-[1440px] mx-auto px-5 md:px-8 py-4 flex items-center justify-between gap-6">
+<div class="flex items-center gap-2 text-primary">
+    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">
+        security
+    </span>
 
-    <div class="flex items-center gap-3">
+    <span class="text-headline-lg-mobile font-headline-lg-mobile font-black tracking-tight text-on-background">
+        CrowdSafe
+    </span>
+</div>
 
-        <div class="w-11 h-11 rounded-xl bg-slate-800 text-white flex items-center justify-center shadow-sm">
-            <span
-                class="material-symbols-outlined"
-                style="font-variation-settings:'FILL' 1;"
-            >
-                security
-            </span>
-        </div>
+<div class="hidden md:flex gap-6">
 
-        <div>
-            <div class="text-lg font-extrabold tracking-tight text-slate-900">
-                CrowdSafe
-            </div>
+    <a
+        class="text-on-surface-variant hover:text-on-surface transition-colors text-label-caps font-label-caps py-1"
+        href="index.html"
+    >
+        LIVE
+    </a>
 
-            <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                Crowd Safety Command Center
-            </div>
-        </div>
+    <a
+        class="text-on-surface-variant hover:text-on-surface transition-colors text-label-caps font-label-caps py-1"
+        href="analysis.html"
+    >
+        ANALYSIS
+    </a>
 
-    </div>
+    <a
+        class="text-primary border-b-2 border-primary text-label-caps font-label-caps py-1"
+        href="response.html"
+    >
+        RESPONSE
+    </a>
 
-    <nav class="desktop-nav flex items-center gap-7">
+</div>
 
-        <a
-            href="index.html"
-            class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500 hover:text-slate-900 transition"
-        >
-            Live
-        </a>
-
-        <a
-            href="analysis.html"
-            class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500 hover:text-slate-900 transition"
-        >
-            Analysis
-        </a>
-
-        <a
-            href="response.html"
-            class="text-xs font-bold uppercase tracking-[0.12em] text-slate-900 border-b-2 border-slate-800 pb-1"
-        >
-            Response
-        </a>
-
-    </nav>
-
-    <div class="flex items-center gap-3">
-
-        <div class="hidden sm:flex items-center gap-2">
-
-            
-        </div>
-
-        
-
-    </div>
-
+<div class="md:hidden text-primary">
+    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">
+        emergency_share
+    </span>
 </div>
 
 
 </header>
 
-<main class="max-w-[1440px] mx-auto px-5 md:px-8 py-8 md:py-10">
+<!-- Main Content -->
+
+<main class="flex-1 mt-[72px] px-margin py-6 max-w-container-max mx-auto w-full flex flex-col gap-6">
 
 
-<section class="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-7">
+<!-- Page Header -->
+<section class="flex flex-col gap-stack-tight">
 
-    <div>
+    <span class="text-label-caps font-label-caps text-data-mono uppercase">
+        Response & Simulation
+    </span>
 
-        <p class="text-[11px] font-bold tracking-[0.16em] text-slate-500 mb-2">
-            RESPONSE & SIMULATION
-        </p>
+    <h1 class="text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg text-on-background">
+        What should we do?
+    </h1>
 
-        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
-            What should we do?
-        </h1>
+    <p class="text-body-data font-body-data text-on-surface-variant mt-2">
+        Preventive actions generated by the CrowdSafe intervention engine.
+    </p>
 
-        <p class="mt-2 text-sm md:text-base text-slate-500 max-w-2xl">
-            Preventive actions generated from the CrowdSafe intervention engine.
-        </p>
-
-    </div>
-
-    <div
+    <span
         id="lastUpdate"
-        class="text-[11px] font-bold tracking-[0.12em] text-slate-500 uppercase"
+        class="text-label-caps font-label-caps text-data-mono mt-4"
     >
-        Waiting for data
-    </div>
+        Monitoring Crowd Conditions...
+    </span>
 
 </section>
 
-<section class="response-card rounded-2xl border border-red-200 bg-white shadow-sm p-5 md:p-6 mb-6">
+
+<!-- Current Alert -->
+<section class="response-card bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5 md:p-6">
 
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
 
         <div class="flex items-start gap-4">
 
             <div class="alert-icon bg-red-50 text-red-600 border border-red-100">
+
                 <span
                     class="material-symbols-outlined"
-                    style="font-variation-settings:'FILL' 1;"
+                    style="font-variation-settings: 'FILL' 1;"
                 >
                     warning
                 </span>
+
             </div>
 
             <div>
 
-                <p class="text-[11px] font-bold tracking-[0.16em] text-red-600/70 mb-1">
+                <span class="text-label-caps font-label-caps text-data-mono">
                     CURRENT ALERT
-                </p>
+                </span>
 
                 <h2
                     id="responseAlert"
-                    class="text-xl md:text-2xl font-bold text-slate-900"
+                    class="text-section-header font-section-header text-on-background mt-1"
                 >
                     No active alert
                 </h2>
 
                 <p
                     id="responseAlertMeta"
-                    class="text-sm text-slate-500 mt-1"
+                    class="text-body-data font-body-data text-on-surface-variant mt-1"
                 >
                     Monitoring normally.
                 </p>
@@ -232,7 +359,7 @@ body {
 
         <span
             id="responseBadge"
-            class="risk-chip neutral self-start sm:self-center px-4 py-2 rounded-full text-xs font-bold tracking-[0.08em] border border-slate-200 bg-slate-100 text-slate-600"
+            class="risk-chip neutral self-start sm:self-center"
         >
             NORMAL
         </span>
@@ -241,56 +368,63 @@ body {
 
 </section>
 
-<section class="response-card rounded-2xl border border-slate-200 bg-white shadow-sm p-5 md:p-6 mb-6">
+
+<!-- Recommendations -->
+<section class="response-card bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5 md:p-6">
 
     <div class="flex items-start justify-between gap-4 mb-5">
 
         <div>
 
-            <p class="text-[11px] font-bold tracking-[0.16em] text-slate-500 mb-1">
+            <span class="text-label-caps font-label-caps text-data-mono">
                 RECOMMENDATIONS
-            </p>
+            </span>
 
-            <h2 class="text-xl font-bold text-slate-900">
+            <h2 class="text-section-header font-section-header text-on-background mt-1">
                 Recommended Interventions
             </h2>
 
         </div>
 
-        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center">
+        <div class="w-10 h-10 rounded-xl bg-green-50 text-green-700 border border-green-100 flex items-center justify-center">
+
             <span
                 class="material-symbols-outlined"
                 style="font-variation-settings:'FILL' 1;"
             >
                 crisis_alert
             </span>
+
         </div>
 
     </div>
+
 
     <div
         id="responseActions"
         class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
     >
 
-        <div class="action-item rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div class="action-item rounded-xl border border-outline-variant bg-surface-container p-4">
 
             <div class="flex items-start gap-3">
 
-                <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500">
+                <div class="w-8 h-8 rounded-lg bg-white border border-outline-variant flex items-center justify-center text-data-mono">
+
                     <span class="material-symbols-outlined text-[18px]">
                         schedule
                     </span>
+
                 </div>
 
                 <div>
 
-                    <p class="text-sm font-semibold text-slate-800">
+                    <p class="text-body-data font-body-data font-semibold text-on-surface">
                         Waiting for live recommendations.
                     </p>
 
-                    <p class="text-xs text-slate-500 mt-1">
-                        CrowdSafe will populate this area from the live intervention engine.
+                    <p class="text-xs text-on-surface-variant mt-1">
+                        CrowdSafe will populate this area from the intervention engine.
                     </p>
 
                 </div>
@@ -303,21 +437,23 @@ body {
 
 </section>
 
-<section class="response-card simulation-card rounded-2xl border border-slate-200 shadow-sm p-6 md:p-7 mb-6">
+
+<!-- Event Simulation -->
+<section class="response-card simulation-card rounded-xl border border-outline-variant shadow-sm p-6 md:p-7">
 
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
 
         <div class="max-w-3xl">
 
-            <p class="text-[11px] font-bold tracking-[0.16em] text-slate-500 mb-2">
+            <span class="text-label-caps font-label-caps text-data-mono">
                 EVENT SIMULATION
-            </p>
+            </span>
 
-            <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
+            <h2 class="text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg text-on-background mt-1">
                 Test controlled crowd scenarios
             </h2>
 
-            <p class="text-sm md:text-base text-slate-500 mt-2">
+            <p class="text-body-data font-body-data text-on-surface-variant mt-2">
                 Run CrowdSafe's Pre-Event Simulation to test scenarios,
                 identify bottlenecks and evaluate crowd risk before the event.
             </p>
@@ -328,115 +464,140 @@ body {
             href="https://crowdsafe-demo.streamlit.app"
             target="_blank"
             rel="noreferrer"
-            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow-sm transition whitespace-nowrap"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition-colors whitespace-nowrap"
         >
-            <span>Open Simulation</span>
+            <span>
+                Open Simulation
+            </span>
 
             <span class="material-symbols-outlined text-[19px]">
                 open_in_new
             </span>
+
         </a>
 
     </div>
 
 </section>
 
-<!-- Navigation cards -->
+
+<!-- Bottom Navigation Cards -->
 <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-    <!-- Monitor → Live -->
+    <!-- Monitor -->
     <a
         href="index.html"
-        class="nav-card response-card group rounded-xl border border-slate-200 bg-white p-5 block"
+        class="nav-card response-card group rounded-xl border border-outline-variant bg-surface-elevated shadow-sm p-5 block"
     >
 
         <div class="flex items-center gap-3 mb-3">
 
             <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center transition-all duration-200 group-hover:bg-slate-800 group-hover:text-white">
+
                 <span class="material-symbols-outlined">
                     visibility
                 </span>
+
             </div>
 
-            <h3 class="font-bold text-slate-900">
+            <h3 class="font-semibold text-on-background">
                 Monitor
             </h3>
 
         </div>
 
-        <p class="text-sm text-slate-500">
+        <p class="text-body-data font-body-data text-on-surface-variant">
             Observe current crowd conditions and active alerts.
         </p>
 
-        <div class="mt-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-400 group-hover:text-slate-700 transition">
+        <div class="mt-4 flex items-center gap-2 text-label-caps font-label-caps text-data-mono group-hover:text-primary transition-colors">
+
             Open Live Monitoring
-            <span class="nav-arrow">→</span>
+
+            <span class="nav-arrow">
+                →
+            </span>
+
         </div>
 
     </a>
 
 
-    <!-- Predict → Analysis -->
+    <!-- Predict -->
     <a
         href="analysis.html"
-        class="nav-card response-card group rounded-xl border border-slate-200 bg-white p-5 block"
+        class="nav-card response-card group rounded-xl border border-outline-variant bg-surface-elevated shadow-sm p-5 block"
     >
 
         <div class="flex items-center gap-3 mb-3">
 
             <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center transition-all duration-200 group-hover:bg-amber-100">
+
                 <span class="material-symbols-outlined">
                     trending_up
                 </span>
+
             </div>
 
-            <h3 class="font-bold text-slate-900">
+            <h3 class="font-semibold text-on-background">
                 Predict
             </h3>
 
         </div>
 
-        <p class="text-sm text-slate-500">
+        <p class="text-body-data font-body-data text-on-surface-variant">
             Use crowd trends and risk signals to identify emerging problems.
         </p>
 
-        <div class="mt-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-400 group-hover:text-amber-700 transition">
+        <div class="mt-4 flex items-center gap-2 text-label-caps font-label-caps text-data-mono group-hover:text-amber-700 transition-colors">
+
             Open Analysis
-            <span class="nav-arrow">→</span>
+
+            <span class="nav-arrow">
+                →
+            </span>
+
         </div>
 
     </a>
 
 
-    <!-- Prevent → Simulation -->
+    <!-- Prevent -->
     <a
         href="https://crowdsafe-demo.streamlit.app"
         target="_blank"
         rel="noreferrer"
-        class="nav-card response-card group rounded-xl border border-slate-200 bg-white p-5 block"
+        class="nav-card response-card group rounded-xl border border-outline-variant bg-surface-elevated shadow-sm p-5 block"
     >
 
         <div class="flex items-center gap-3 mb-3">
 
-            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center transition-all duration-200 group-hover:bg-emerald-100">
+            <div class="w-9 h-9 rounded-lg bg-green-50 text-green-700 flex items-center justify-center transition-all duration-200 group-hover:bg-green-100">
+
                 <span class="material-symbols-outlined">
                     shield
                 </span>
+
             </div>
 
-            <h3 class="font-bold text-slate-900">
+            <h3 class="font-semibold text-on-background">
                 Prevent
             </h3>
 
         </div>
 
-        <p class="text-sm text-slate-500">
+        <p class="text-body-data font-body-data text-on-surface-variant">
             Test scenarios and redesign the event before it happens.
         </p>
 
-        <div class="mt-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-400 group-hover:text-emerald-700 transition">
+        <div class="mt-4 flex items-center gap-2 text-label-caps font-label-caps text-data-mono group-hover:text-green-700 transition-colors">
+
             Open Simulation
-            <span class="nav-arrow">↗</span>
+
+            <span class="nav-arrow">
+                ↗
+            </span>
+
         </div>
 
     </a>
@@ -446,6 +607,192 @@ body {
 
 </main>
 
+<!-- Mobile Navigation -->
+
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pt-2 pb-safe bg-surface border-t border-outline-variant shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-50 h-16">
+
+<a
+    href="index.html"
+    class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
+>
+    <span class="material-symbols-outlined">
+        sensors
+    </span>
+
+    <span class="text-label-caps font-label-caps mt-1">
+        Live
+    </span>
+</a>
+
+<a
+    href="analysis.html"
+    class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
+>
+    <span class="material-symbols-outlined">
+        analytics
+    </span>
+
+    <span class="text-label-caps font-label-caps mt-1">
+        Analysis
+    </span>
+</a>
+
+<a
+    href="response.html"
+    class="flex flex-col items-center justify-center text-primary bg-primary-container/30 rounded-xl px-4 py-1 scale-95 duration-150 ease-in-out"
+>
+    <span
+        class="material-symbols-outlined"
+        style="font-variation-settings: 'FILL' 1;"
+    >
+        emergency_share
+    </span>
+
+    <span class="text-label-caps font-label-caps mt-1">
+        Response
+    </span>
+</a>
+
+</nav>
+
+<script>
+const RESPONSE_API =
+    "https://crowdsafe-api.onrender.com/api/live-state";
+
+function escapeResponseHtml(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+async function updateResponseRecommendations() {
+    try {
+        const response = await fetch(
+            RESPONSE_API,
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        const container =
+            document.getElementById("responseActions");
+
+        if (!container) {
+            return;
+        }
+
+        const interventions =
+            Array.isArray(data?.interventions)
+                ? data.interventions
+                : [];
+
+        if (interventions.length === 0) {
+            container.innerHTML = `
+                <div class="action-item rounded-xl border border-outline-variant bg-surface-container p-4">
+                    <p class="text-body-data font-body-data font-semibold text-on-surface">
+                        No active recommendations.
+                    </p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = interventions
+            .map((item, index) => {
+
+                const action =
+                    item?.action ||
+                    "Monitor affected area";
+
+                const priority =
+                    item?.priority ||
+                    "MEDIUM";
+
+                const reason =
+                    item?.reason ||
+                    "";
+
+                const zone =
+                    item?.zone ||
+                    "";
+
+                const icon =
+                    index === 0
+                        ? "alt_route"
+                        : index === 1
+                            ? "logout"
+                            : "groups";
+
+                return `
+                    <div class="action-item rounded-xl border border-outline-variant bg-surface-container p-4">
+
+                        <div class="flex items-start gap-3">
+
+                            <div class="w-9 h-9 rounded-lg bg-white border border-outline-variant flex items-center justify-center text-primary flex-shrink-0">
+                                <span class="material-symbols-outlined">
+                                    ${icon}
+                                </span>
+                            </div>
+
+                            <div class="flex-1">
+
+                                <p class="text-body-data font-body-data font-semibold text-on-surface">
+                                    ${index + 1}. ${escapeResponseHtml(action)}
+                                </p>
+
+                                <p class="text-label-caps font-label-caps text-data-mono mt-2">
+                                    PRIORITY:
+                                    ${escapeResponseHtml(
+                                        String(priority).toUpperCase()
+                                    )}
+                                    ${
+                                        zone
+                                            ? ` • ${escapeResponseHtml(zone)}`
+                                            : ""
+                                    }
+                                </p>
+
+                                ${
+                                    reason
+                                        ? `
+                                            <p class="text-xs text-on-surface-variant mt-2">
+                                                ${escapeResponseHtml(reason)}
+                                            </p>
+                                        `
+                                        : ""
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                `;
+            })
+            .join("");
+
+    } catch (error) {
+        console.error(
+            "Response recommendations error:",
+            error
+        );
+    }
+}
+
+updateResponseRecommendations();
+
+setInterval(
+    updateResponseRecommendations,
+    2000
+);
+</script>
+
 </body>
 </html>
-
