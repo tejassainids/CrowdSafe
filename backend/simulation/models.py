@@ -18,6 +18,8 @@ class Gate:
         for t_start, r in self.spawn_rate_schedule:
             if t >= t_start:
                 rate = r
+            else:
+                break
         return rate
 
 

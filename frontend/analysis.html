@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CrowdSafe — Analysis</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body data-page="analysis">
+<header class="topbar"><div class="brand"><span class="brand-mark">CS</span><div><strong>CrowdSafe</strong><small>crowd safety command center</small></div></div><nav class="nav"><a href="index.html">Live</a><a class="active" href="analysis.html">Analysis</a><a href="response.html">Response</a></nav><div class="top-status"><span id="systemDot" class="dot offline"></span><span id="systemStatus">CONNECTING</span><span class="risk-chip neutral" id="overallRisk">RISK —</span></div></header>
+<main class="page">
+<section class="page-head"><div><p class="eyebrow">ANALYSIS & PREDICTION</p><h1>Why is the crowd becoming risky?</h1><p class="muted">Backend-driven explanation, forecast and multi-source fusion.</p></div><div class="timestamp" id="lastUpdate">Waiting for data</div></section>
+<section class="grid analysis-grid">
+  <article class="panel"><div class="panel-head"><div><p class="eyebrow">PREDICTION</p><h2>Risk Escalation</h2></div><span class="risk-chip neutral" id="warningLevel">—</span></div><div class="prediction-main"><div><span class="muted">Trend</span><strong id="predictionTrend">—</strong></div><div><span class="muted">Time to critical</span><strong id="timeToCritical">—</strong></div></div><div class="prediction-text" id="predictionText">Waiting for live prediction.</div></article>
+  <article class="panel"><div class="panel-head"><div><p class="eyebrow">RISK FACTORS</p><h2>Why this zone?</h2></div><span class="risk-chip neutral" id="analysisZoneRisk">—</span></div><div class="metrics vertical"><div><span>Density</span><strong id="analysisDensity">—</strong></div><div><span>Average speed</span><strong id="analysisSpeed">—</strong></div><div><span>Speed change</span><strong id="analysisSpeedChange">—</strong></div><div><span>Flow intensity</span><strong id="analysisFlow">—</strong></div><div><span>Opposing flow</span><strong id="analysisOpposing">—</strong></div><div><span>Bottleneck</span><strong id="analysisBottleneck">—</strong></div></div><div class="reasons" id="reasons"><p class="muted">No reasons yet.</p></div></article>
+</section>
+<section class="grid analysis-grid">
+  <article class="panel chart-panel"><div class="panel-head"><div><p class="eyebrow">LIVE TREND</p><h2>Crowd & Risk History</h2></div><span class="muted" id="chartCount">0 points</span></div><div class="chart-wrap"><canvas id="trendCanvas"></canvas></div></article>
+  <article class="panel"><div class="panel-head"><div><p class="eyebrow">DATA FUSION</p><h2>Multi-source estimate</h2></div><strong id="fusionConfidence">—</strong></div><div class="fusion-grid"><div><span>CCTV</span><strong id="fusionCCTV">—</strong><small>ACTIVE</small></div><div><span>Cellular</span><strong id="fusionCellular">—</strong><small>SIMULATED</small></div><div><span>Wi-Fi / BLE</span><strong id="fusionWifi">—</strong><small>SIMULATED</small></div><div class="fused"><span>Fused estimate</span><strong id="fusionFused">—</strong><small>COMBINED</small></div></div></article>
+</section>
+<section class="panel"><div class="panel-head"><div><p class="eyebrow">ALERT PREVIEW</p><h2 id="analysisAlert">No active alert</h2></div><a class="button ghost" href="response.html">View response →</a></div><p class="muted" id="analysisAlertMeta">Monitoring normally.</p></section>
+</main></body></html>

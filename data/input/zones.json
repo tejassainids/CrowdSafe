@@ -1,0 +1,23 @@
+{
+  "zones": [
+    {
+      "zone_id": "zone_a",
+      "name": "Zone A",
+      "rect_norm": [0.0, 0.0, 0.3333, 1.0],
+      "capacity": 250
+    },
+    {
+      "zone_id": "zone_b",
+      "name": "Zone B",
+      "rect_norm": [0.3333, 0.0, 0.6667, 1.0],
+      "capacity": 250
+    },
+    {
+      "zone_id": "zone_c",
+      "name": "Zone C",
+      "rect_norm": [0.6667, 0.0, 1.0, 1.0],
+      "capacity": 250
+    }
+  ],
+  "overlap_mode": "first"
+}

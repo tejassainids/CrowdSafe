@@ -1,2 +1,10 @@
-numpy
-streamlit
+# CrowdSafe project dependencies
+
+ultralytics>=8.3.0,<9
+opencv-python>=4.8.0,<5
+numpy>=1.26.0,<3
+lap>=0.5.12,<1
+pytest>=8.0.0,<9
+streamlit>=1.40,<2
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
