@@ -171,17 +171,65 @@ class SimulationSnapshot:
         )
 
 
+def _validate_initial_attendance(initial_attendance: int) -> int:
+    if isinstance(initial_attendance, bool) or not isinstance(initial_attendance, (int, np.integer)):
+        raise TypeError("initial_attendance must be a non-negative integer.")
+    if initial_attendance < 0:
+        raise ValueError("initial_attendance must be a non-negative integer.")
+    return int(initial_attendance)
+
+
 def create_initial_snapshot(venue: Venue, seed: int = 0,
-                            max_agents: int = MAX_AGENTS) -> SimulationSnapshot:
-    """Create a deterministic initial state; max_agents is optional capacity only."""
+                            max_agents: int | None = None,
+                            initial_attendance: int = 0) -> SimulationSnapshot:
+    """Create a deterministic initial state.
+
+    ``initial_attendance`` is an already-present population at ``t=0``. It is
+    staged evenly around ingress gates active at ``t=0`` and follows the normal
+    route and movement physics. Gate schedules continue to represent later
+    boundary inflow.
+
+    With zero attendance, the RNG state and capacity are exactly the legacy
+    values. A non-zero initial population receives extra storage so it cannot
+    consume the baseline's active-agent capacity.
+    """
+    initial_attendance = _validate_initial_attendance(initial_attendance)
     rng = np.random.default_rng(seed)
-    return SimulationSnapshot(
+    if max_agents is None:
+        max_agents = MAX_AGENTS + initial_attendance
+    if max_agents < initial_attendance:
+        raise ValueError(
+            "max_agents must be at least initial_attendance so all initial agents fit."
+        )
+    snapshot = SimulationSnapshot(
         timestamp=0.0,
         population=Population(max_agents=max_agents),
         venue=copy.deepcopy(venue),
         spawn_acc={gid: 0.0 for gid in venue.gates},
         rng_state=copy.deepcopy(rng.bit_generator.state),
     )
+    if initial_attendance == 0:
+        return snapshot
+
+    active_gates = [
+        gate for _, gate in sorted(snapshot.venue.gates.items())
+        if gate.current_rate(0.0) > 0.0
+    ]
+    if not active_gates:
+        raise ValueError("Cannot place initial attendance: no gates are active at t=0.")
+
+    # Keep initial placement independent from future spawn jitter/speed draws.
+    initial_rng = np.random.default_rng(np.random.SeedSequence([seed, 1]))
+    for index in range(initial_attendance):
+        gate = active_gates[index % len(active_gates)]
+        position = np.asarray(gate.position, dtype=float) + initial_rng.normal(0, 0.3, size=2)
+        desired_speed = float(initial_rng.normal(1.3, 0.2))
+        snapshot.population.spawn(
+            position,
+            snapshot.venue.route_for_gate(gate.id),
+            desired_speed,
+        )
+    return snapshot
 
 
 def simulate_from_snapshot(snapshot: SimulationSnapshot, duration_s: float,
@@ -285,9 +333,10 @@ def simulate_from_snapshot(snapshot: SimulationSnapshot, duration_s: float,
     return history, working
 
 
-def run_simulation(venue: Venue, duration_s: float = 200.0, dt: float = DT, seed: int = 0):
+def run_simulation(venue: Venue, duration_s: float = 200.0, dt: float = DT,
+                   seed: int = 0, initial_attendance: int = 0):
     """Returns (history: list[CrowdState], final_population: Population)."""
     history, final_snapshot = simulate_from_snapshot(
-        create_initial_snapshot(venue, seed), duration_s, dt
+        create_initial_snapshot(venue, seed, initial_attendance=initial_attendance), duration_s, dt
     )
     return history, final_snapshot.population

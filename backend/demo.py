@@ -31,12 +31,13 @@ def _metrics_dict(metrics) -> dict:
     }
 
 
-def run_canonical_demo() -> dict:
-    """Return the reproducible simulation → prevention → recommendation demonstration."""
+def run_demo(initial_attendance: int = 0) -> dict:
+    """Run the deterministic demo with an optional t=0 attendance population."""
     state, snapshot = build_dangerous_snapshot(
         build_default_scenario(),
         decision_time_s=DEMO_DECISION_TIME_S,
         seed=DEMO_SEED,
+        initial_attendance=initial_attendance,
     )
     recommendation = recommend_intervention(
         state,
@@ -59,6 +60,7 @@ def run_canonical_demo() -> dict:
         "current_bottleneck_density": state.zone_densities["bottleneck"],
         "current_risk_state": _risk_state(state.zone_densities["bottleneck"]),
         "forecast_horizon_s": DEMO_FORECAST_HORIZON_S,
+        "initial_attendance": initial_attendance,
         "interventions": evaluated,
         "recommended_intervention": recommendation.recommended_action,
         "comparison_vs_no_action": {
@@ -68,6 +70,11 @@ def run_canonical_demo() -> dict:
         },
         "recommendation_reason": recommendation.reason,
     }
+
+
+def run_canonical_demo() -> dict:
+    """Return the unchanged reproducible canonical demo (zero initial attendance)."""
+    return run_demo()
 
 
 def main() -> None:

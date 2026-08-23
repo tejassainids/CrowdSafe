@@ -35,10 +35,11 @@ def is_dangerous(state, threshold: float = HIGH_DENSITY) -> bool:
 
 
 def build_dangerous_snapshot(venue, decision_time_s: float = 100.0,
-                             seed: int = 0, dt: float = 0.1):
+                             seed: int = 0, dt: float = 0.1,
+                             initial_attendance: int = 0):
     """Advance the baseline to a decision point and return its state plus resumable snapshot."""
     _, snapshot = simulate_from_snapshot(
-        create_initial_snapshot(venue, seed), decision_time_s, dt
+        create_initial_snapshot(venue, seed, initial_attendance=initial_attendance), decision_time_s, dt
     )
     state = compute_crowd_state(snapshot.population, snapshot.venue, snapshot.timestamp)
     if not is_dangerous(state):

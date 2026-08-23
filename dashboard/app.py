@@ -6,6 +6,8 @@ import html
 import streamlit as st
 
 from backend.dashboard_data import (
+    build_dashboard_data,
+    build_detection_data,
     build_canonical_dashboard_data,
     build_canonical_detection_data,
 )
@@ -13,14 +15,18 @@ from backend.dashboard_data import (
 st.set_page_config(page_title="CrowdSafe Demo", page_icon="🛟", layout="wide")
 
 
-@st.cache_data(show_spinner="Preparing verified canonical scenario…")
-def load_dashboard_data() -> dict:
-    return build_canonical_dashboard_data()
+@st.cache_data(show_spinner="Preparing deterministic scenario…")
+def load_dashboard_data(initial_attendance: int) -> dict:
+    return build_canonical_dashboard_data() if initial_attendance == 0 else build_dashboard_data(initial_attendance)
 
 
-@st.cache_data(show_spinner="Loading verified decision state…")
-def load_detection_data() -> dict:
-    return build_canonical_detection_data()
+@st.cache_data(show_spinner="Loading deterministic decision state…")
+def load_detection_data(initial_attendance: int) -> dict:
+    return (
+        build_canonical_detection_data()
+        if initial_attendance == 0
+        else build_detection_data(initial_attendance)
+    )
 
 
 def venue_svg(venue: dict) -> str:
@@ -57,10 +63,29 @@ def venue_svg(venue: dict) -> str:
 
 if "analysis_complete" not in st.session_state:
     st.session_state.analysis_complete = False
+if "analysis_attendance" not in st.session_state:
+    st.session_state.analysis_attendance = 0
 
-detection = load_detection_data()
 st.title("CrowdSafe · Prevention Demo")
 st.caption("A deterministic simulation forecast — not live data and not an AI/ML prediction.")
+initial_attendance = int(st.number_input(
+    "Initial attendance at t = 0",
+    min_value=0,
+    max_value=200,
+    value=0,
+    step=10,
+    help=(
+        "People already present at the beginning of the event. They are staged at "
+        "active ingress gates and move normally; this does not change gate inflow rates."
+    ),
+))
+if (
+    st.session_state.analysis_complete
+    and initial_attendance != st.session_state.analysis_attendance
+):
+    st.session_state.analysis_complete = False
+
+detection = load_detection_data(initial_attendance)
 steps = ["1. Detect", "2. Forecast", "3. Simulate options", "4. Compare", "5. Recommend"]
 completed = 5 if st.session_state.analysis_complete else 1
 step_cols = st.columns(5)
@@ -82,12 +107,14 @@ with right:
     st.metric("Current bottleneck density", f'{detection["current_bottleneck_density"]:.4f} persons/m²')
     st.metric("Forecast horizon", f'{detection["forecast_horizon_s"]:.0f} seconds')
     st.write(f'Decision timestamp: **t = {detection["decision_timestamp_s"]:.0f} s**')
+    st.write(f'Initial attendance: **{detection["initial_attendance"]} people at t = 0**')
     st.info("Each option begins from this exact same simulated crowd state.")
     if not st.session_state.analysis_complete:
         if st.button("Run Prevention Analysis", type="primary", use_container_width=True):
+            st.session_state.analysis_attendance = initial_attendance
             st.session_state.analysis_complete = True
             st.rerun()
-        st.caption("Uses the fixed canonical simulation state and deterministic Prevention Engine.")
+        st.caption("Uses a deterministic simulation state and the verified Prevention Engine.")
     else:
         if st.button("Reset demo", use_container_width=True):
             st.session_state.analysis_complete = False
@@ -98,7 +125,7 @@ if not st.session_state.analysis_complete:
     st.stop()
 
 with st.spinner("Running the verified deterministic Prevention Engine…"):
-    data = load_dashboard_data()
+    data = load_dashboard_data(st.session_state.analysis_attendance)
 demo = data["demo"]
 
 st.markdown("#### Forecast → Simulate options → Compare")

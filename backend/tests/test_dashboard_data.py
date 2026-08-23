@@ -1,6 +1,7 @@
 import unittest
 
 from backend.dashboard_data import (
+    build_detection_data,
     build_canonical_dashboard_data,
     build_canonical_detection_data,
 )
@@ -33,6 +34,11 @@ class DashboardDataTests(unittest.TestCase):
         winner = next(item for item in self.data["comparisons"] if item["recommended"])
         self.assertEqual(winner["action"], "REDIRECT_GATE_B_TO_GATE_C")
         self.assertGreater(self.data["demo"]["comparison_vs_no_action"]["density_exposure_improvement_pct"], 0.0)
+
+    def test_adapter_accepts_initial_attendance(self):
+        detection = build_detection_data(initial_attendance=40)
+        self.assertEqual(detection["initial_attendance"], 40)
+        self.assertEqual(detection["decision_timestamp_s"], 100.0)
 
 
 if __name__ == "__main__":
