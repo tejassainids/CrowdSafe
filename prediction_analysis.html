@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CrowdSafe - Zone Analysis</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              bg: '#fcfaf0',
+              sidebar: '#ffffff',
+              sidebarHover: '#f0f3ff',
+              textMain: '#1a1b26',
+              textMuted: '#6b7280',
+              primary: '#4f46e5',
+              primaryHover: '#4338ca',
+            },
+            status: {
+              criticalBg: '#fef2f2',
+              criticalText: '#991b1b',
+              warningBg: '#fffbeb',
+              warningText: '#92400e',
+              infoBg: '#eff6ff',
+              infoText: '#1e40af',
+              successBg: '#ecfdf5',
+              successText: '#065f46',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-styles">
+    body {
+      background-color: #fcfaf0;
+    }
+    .mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="text-brand-textMain font-sans h-screen flex overflow-hidden">
+<!-- BEGIN: Sidebar -->
+<aside class="w-64 bg-white border-r border-gray-200 flex-shrink-0 flex flex-col h-full z-10 relative shadow-sm rounded-tr-2xl rounded-br-2xl" data-purpose="main-sidebar">
+<!-- Logo -->
+<div class="h-20 flex items-center px-6 border-b border-gray-100">
+<div class="flex items-center gap-2">
+<svg class="w-6 h-6 text-brand-primary" fill="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+</svg>
+<span class="text-xl font-bold tracking-tight text-gray-900">CrowdSafe</span>
+</div>
+</div>
+<!-- Navigation -->
+<nav class="flex-1 overflow-y-auto py-6 px-4 space-y-1">
+<div class="px-2 pb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+        Live Monitoring
+      </div>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 group transition-colors" href="#">
+<svg class="w-5 h-5 text-gray-400 group-hover:text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+        Map View
+      </a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 group transition-colors" href="#">
+<svg class="w-5 h-5 text-gray-400 group-hover:text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+        CCTV Feeds
+      </a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-brand-sidebarHover text-brand-primary group transition-colors" href="#">
+<svg class="w-5 h-5 text-brand-primary" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+        Zone Analysis
+      </a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 group transition-colors" href="#">
+<svg class="w-5 h-5 text-gray-400 group-hover:text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+        Alert Logs
+      </a>
+</nav>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: Main Content -->
+<main class="flex-1 flex flex-col h-full overflow-hidden" data-purpose="main-content-area">
+<!-- Top Header -->
+<header class="px-8 py-6 flex items-start justify-between flex-shrink-0" data-purpose="page-header">
+<div>
+<h1 class="text-2xl font-semibold text-gray-900">Predict &amp; Analyse</h1>
+<p class="text-gray-600 mt-1">Zone C - North Concourse</p>
+</div>
+<div class="flex items-center gap-4">
+<button class="bg-brand-primary hover:bg-brand-primaryHover text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center gap-2">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          Response / Simulation
+        </button>
+<div class="bg-red-100 text-red-700 px-4 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 border border-red-200">
+<span class="w-2 h-2 rounded-full bg-red-600"></span>
+          High Risk
+        </div>
+</div>
+</header>
+<!-- Content Scrollable Area -->
+<div class="flex-1 overflow-y-auto p-8 pt-0">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-[1600px]">
+<!-- Left Column -->
+<div class="lg:col-span-4 flex flex-col gap-6">
+<!-- Risk Escalation Predicted Card -->
+<section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6" data-purpose="risk-escalation-card">
+<h2 class="text-lg font-semibold text-gray-900 mb-5">Risk Escalation Predicted</h2>
+<div class="space-y-4">
+<!-- Warning Level -->
+<div class="bg-red-50 rounded-xl p-5 border border-red-100">
+<div class="text-sm font-medium text-red-600 mb-1">Warning Level</div>
+<div class="text-3xl font-bold text-red-800 tracking-wider mono-num uppercase">CRITICAL</div>
+<div class="text-sm text-red-600 mt-2">Expected in 15 mins</div>
+</div>
+<!-- Trend -->
+<div class="bg-orange-50 rounded-xl p-5 border border-orange-100 flex items-center justify-between">
+<div>
+<div class="text-sm font-medium text-orange-600 mb-1">Trend</div>
+<div class="text-xl font-bold text-orange-800 tracking-wider mono-num uppercase flex items-center gap-2">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                    Rising Rapidly
+                  </div>
+</div>
+</div>
+<!-- Time to Critical -->
+<div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+<div class="text-sm font-medium text-blue-600 mb-1">Time to Critical</div>
+<div class="text-4xl font-bold text-blue-800 tracking-wider mono-num">12:45</div>
+<div class="text-sm text-blue-600 mt-1">mins remaining</div>
+</div>
+</div>
+</section>
+<!-- Why is this risk increasing Card -->
+<section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6" data-purpose="risk-factors-card">
+<h2 class="text-lg font-semibold text-gray-900 mb-5">Why is this risk increasing?</h2>
+<ul class="space-y-6">
+<li class="flex items-start gap-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-600 mt-1">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<div>
+<h3 class="text-base font-semibold text-gray-900">Density Spike</h3>
+<p class="text-sm text-gray-600 mt-1">Inflow exceeding outflow by 45%</p>
+</div>
+</li>
+<li class="flex items-start gap-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mt-1">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<div>
+<h3 class="text-base font-semibold text-gray-900">Movement Slowdown</h3>
+<p class="text-sm text-gray-600 mt-1">Average walking speed dropped to 0.4 m/s</p>
+</div>
+</li>
+<li class="flex items-start gap-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 mt-1">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<div>
+<h3 class="text-base font-semibold text-gray-900">Bottleneck Forming</h3>
+<p class="text-sm text-gray-600 mt-1">Exit A flow restricted by external event</p>
+</div>
+</li>
+</ul>
+</section>
+</div>
+<!-- Right Column -->
+<div class="lg:col-span-8 flex flex-col gap-6">
+<!-- Predictive Trajectory Model Chart -->
+<section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col h-[400px]" data-purpose="predictive-chart-card">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-lg font-semibold text-gray-900">Predictive Trajectory Model</h2>
+<div class="flex items-center bg-gray-100 rounded-lg p-1">
+<button class="px-4 py-1.5 text-sm font-medium rounded-md text-gray-600 hover:text-gray-900 transition-colors">15m</button>
+<button class="px-4 py-1.5 text-sm font-medium rounded-md bg-blue-100 text-blue-700 shadow-sm transition-colors">30m</button>
+<button class="px-4 py-1.5 text-sm font-medium rounded-md text-gray-600 hover:text-gray-900 transition-colors">1h</button>
+</div>
+</div>
+<div class="flex-1 relative w-full h-full">
+<!-- Placeholder for Chart.js canvas -->
+<canvas id="predictionChart"></canvas>
+</div>
+</section>
+<!-- Multi-Source Fusion Data Table -->
+<section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6" data-purpose="data-fusion-table">
+<h2 class="text-lg font-semibold text-gray-900 mb-5">Multi-Source Fusion Data</h2>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-gray-50 border-b border-gray-100">
+<th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider rounded-tl-lg">Source</th>
+<th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Metric</th>
+<th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Current</th>
+<th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Predicted (+15m)</th>
+<th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider rounded-tr-lg">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-gray-100">
+<tr class="hover:bg-gray-50 transition-colors">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="font-medium text-gray-900">CCTV AI</span>
+</div>
+</td>
+<td class="py-4 px-4 text-sm text-gray-600">Density (ppl/sqm)</td>
+<td class="py-4 px-4 font-mono font-medium text-gray-900">3.2</td>
+<td class="py-4 px-4 font-mono font-bold text-red-600">5.1</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                        Critical
+                      </span>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 transition-colors">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="font-medium text-gray-900">Wi-Fi Probes</span>
+</div>
+</td>
+<td class="py-4 px-4 text-sm text-gray-600">Device Count</td>
+<td class="py-4 px-4 font-mono font-medium text-gray-900">12,450</td>
+<td class="py-4 px-4 font-mono font-bold text-orange-600">14,200</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                        Warning
+                      </span>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 transition-colors">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="font-medium text-gray-900">Ticketing API</span>
+</div>
+</td>
+<td class="py-4 px-4 text-sm text-gray-600">Expected Inflow</td>
+<td class="py-4 px-4 font-mono font-medium text-gray-900">850/min</td>
+<td class="py-4 px-4 font-mono font-medium text-gray-900">900/min</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        Normal
+                      </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</div>
+</main>
+<!-- END: Main Content -->
+<!-- Script for Chart.js -->
+<script data-purpose="chart-initialization">
+    document.addEventListener('DOMContentLoaded', function() {
+      const ctx = document.getElementById('predictionChart').getContext('2d');
+      
+      // Gradient for the line
+      const gradient = ctx.createLinearGradient(0, 0, 800, 0);
+      gradient.addColorStop(0, '#3b82f6'); // Blue
+      gradient.addColorStop(0.5, '#f59e0b'); // Orange
+      gradient.addColorStop(1, '#ef4444'); // Red
+
+      // Gradient for fill area under critical
+      const fillGradient = ctx.createLinearGradient(0, 0, 0, 400);
+      fillGradient.addColorStop(0, 'rgba(239, 68, 68, 0.1)');
+      fillGradient.addColorStop(1, 'rgba(239, 68, 68, 0.0)');
+
+      const data = {
+        labels: ['Now', '', '', '+15m', '', '', '+30m'],
+        datasets: [{
+          label: 'Predicted Crowd Density',
+          data: [4, 8, 14, 23, 31, 33, 30],
+          borderColor: gradient,
+          borderWidth: 4,
+          tension: 0.4,
+          pointBackgroundColor: ['#3b82f6', 'transparent', 'transparent', '#f59e0b', 'transparent', 'transparent', '#ef4444'],
+          pointBorderColor: ['#ffffff', 'transparent', 'transparent', '#ffffff', 'transparent', 'transparent', '#ffffff'],
+          pointBorderWidth: 2,
+          pointRadius: [6, 0, 0, 6, 0, 0, 6],
+          pointHoverRadius: 8,
+          fill: true,
+          backgroundColor: fillGradient,
+        },
+        {
+          label: 'Critical Threshold',
+          data: [26, 26, 26, 26, 26, 26, 26],
+          borderColor: '#ef4444',
+          borderWidth: 2,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          fill: false,
+          tension: 0
+        }]
+      };
+
+      const config = {
+        type: 'line',
+        data: data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              enabled: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 40,
+              ticks: {
+                callback: function(value) {
+                  if(value === 0) return '0';
+                  return value + 'k';
+                },
+                stepSize: 10,
+                color: '#9ca3af',
+                font: {
+                  family: "'JetBrains Mono', monospace",
+                  size: 11
+                }
+              },
+              grid: {
+                color: '#f3f4f6',
+                drawBorder: false,
+              },
+              border: {
+                display: true,
+                color: '#9ca3af',
+                width: 2
+              }
+            },
+            x: {
+              grid: {
+                display: false,
+                drawBorder: true
+              },
+              ticks: {
+                color: '#6b7280',
+                font: {
+                  family: "'Inter', sans-serif",
+                  size: 12,
+                  weight: '500'
+                }
+              },
+              border: {
+                display: true,
+                color: '#9ca3af',
+                width: 2
+              }
+            }
+          },
+          layout: {
+            padding: {
+              top: 20,
+              right: 20,
+              bottom: 10,
+              left: 10
+            }
+          }
+        },
+        plugins: [{
+          id: 'customTextPlugin',
+          afterDraw: (chart) => {
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.font = "bold 11px Inter";
+            ctx.fillStyle = "#ef4444";
+            ctx.textAlign = "right";
+            
+            // Draw "Critical Threshold" text above the dashed line
+            const yPos = chart.scales.y.getPixelForValue(26);
+            const xPos = chart.chartArea.right;
+            ctx.fillText("Critical Threshold", xPos, yPos - 10);
+            ctx.restore();
+          }
+        }]
+      };
+
+      new Chart(ctx, config);
+    });
+  </script>
+</body></html>
