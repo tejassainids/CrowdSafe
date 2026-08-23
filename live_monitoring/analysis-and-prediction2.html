@@ -1,0 +1,493 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>CrowdSafe - Live Monitoring</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-variant": "#f1f0e6",
+                      "risk-low": "#16a34a",
+                      "inverse-surface": "#1e293b",
+                      "surface-container": "#f8f7ed",
+                      "on-secondary-container": "#004119",
+                      "on-error-container": "#93000a",
+                      "on-background": "#0f172a",
+                      "secondary-fixed": "#6bff8f",
+                      "surface-container-highest": "#e5e4d9",
+                      "data-mono": "#475569",
+                      "on-surface-variant": "#475569",
+                      "background": "#fdfcf0",
+                      "secondary": "#15803d",
+                      "annotation-yellow": "#eab308",
+                      "on-secondary-fixed": "#002109",
+                      "error": "#dc2626",
+                      "risk-medium": "#d97706",
+                      "on-primary-fixed-variant": "#3f465c",
+                      "outline-variant": "#d1d5db",
+                      "surface-container-high": "#f5f4ea",
+                      "on-tertiary-fixed": "#271901",
+                      "primary-fixed-dim": "#bec6e0",
+                      "on-tertiary-fixed-variant": "#574425",
+                      "secondary-fixed-dim": "#4ae176",
+                      "inverse-on-surface": "#f1f5f9",
+                      "primary": "#334155",
+                      "secondary-container": "#bbf7d0",
+                      "risk-high": "#dc2626",
+                      "tertiary-container": "#fef3c7",
+                      "on-primary-container": "#1e293b",
+                      "surface": "#fdfcf0",
+                      "surface-dim": "#f8f7ed",
+                      "surface-container-lowest": "#ffffff",
+                      "tertiary-fixed-dim": "#dec29a",
+                      "on-tertiary-container": "#957d5a",
+                      "primary-fixed": "#dae2fd",
+                      "primary-container": "#e2e8f0",
+                      "inverse-primary": "#cbd5e1",
+                      "tertiary": "#dec29a",
+                      "on-primary": "#ffffff",
+                      "error-container": "#fee2e2",
+                      "on-primary-fixed": "#131b2e",
+                      "surface-tint": "#334155",
+                      "outline": "#94a3b8",
+                      "surface-container-low": "#faf9ef",
+                      "surface-elevated": "#ffffff",
+                      "on-surface": "#0f172a",
+                      "on-secondary-fixed-variant": "#005321",
+                      "surface-bright": "#fdfcf0",
+                      "on-secondary": "#ffffff",
+                      "tertiary-fixed": "#fcdeb5",
+                      "on-tertiary": "#ffffff",
+                      "on-error": "#ffffff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "gutter": "16px",
+                      "margin": "24px",
+                      "container-max": "1440px",
+                      "stack-md": "12px",
+                      "unit": "4px",
+                      "stack-tight": "4px"
+              },
+              "fontFamily": {
+                      "display-risk": [
+                              "Inter"
+                      ],
+                      "body-data": [
+                              "Inter"
+                      ],
+                      "section-header": [
+                              "Inter"
+                      ],
+                      "metric-value": [
+                              "JetBrains Mono"
+                      ],
+                      "headline-lg": [
+                              "Inter"
+                      ],
+                      "label-caps": [
+                              "JetBrains Mono"
+                      ],
+                      "headline-lg-mobile": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "display-risk": [
+                              "48px",
+                              {
+                                      "lineHeight": "48px",
+                                      "letterSpacing": "-0.04em",
+                                      "fontWeight": "800"
+                              }
+                      ],
+                      "body-data": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "section-header": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "metric-value": [
+                              "20px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.1em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "700"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+        body {
+            background-color: #fdfcf0;
+            color: #0f172a;
+        }
+        
+        .zone-card {
+            transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+            cursor: pointer;
+        }
+        
+        .zone-card:active, .zone-card.active {
+            transform: scale(1.02);
+        }
+        
+        .zone-card.risk-low.active {
+            box-shadow: 0 0 15px rgba(22, 163, 74, 0.4), inset 0 0 0 2px #16a34a;
+        }
+        
+        .zone-card.risk-medium.active {
+            box-shadow: 0 0 15px rgba(217, 119, 6, 0.4), inset 0 0 0 2px #d97706;
+        }
+        
+        .zone-card.risk-high.active {
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.4), inset 0 0 0 2px #dc2626;
+        }
+
+        .pulse-ring {
+            animation: pulse-ring 1.25s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            80%, 100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        
+        /* Hide scrollbar for clean dashboard look */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            .zone-card { transition: none; }
+            .zone-card:active, .zone-card.active { transform: none; }
+            .pulse-ring { animation: none; }
+            .shake { animation: none; }
+            .animate-pulse { animation: none; }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col pb-20 md:pb-0">
+<!-- TopAppBar -->
+<header class="bg-surface shadow-sm border-b border-outline-variant flex justify-between items-center w-full px-margin py-4 fixed top-0 z-50">
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">security</span>
+<span class="text-headline-lg-mobile font-headline-lg-mobile font-black tracking-tight text-on-background">CrowdSafe</span>
+</div>
+<div class="hidden md:flex gap-6">
+<a class="text-primary border-b-2 border-primary text-label-caps font-label-caps py-1" href="#">LIVE</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors text-label-caps font-label-caps py-1" href="#">ANALYSIS</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors text-label-caps font-label-caps py-1" href="#">RESPONSE</a>
+</div>
+<div class="md:hidden text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">sensors</span>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 mt-[72px] px-margin py-6 max-w-container-max mx-auto w-full flex flex-col gap-6">
+<!-- Header Section -->
+<section class="flex flex-col gap-stack-tight">
+<span class="text-label-caps font-label-caps text-data-mono uppercase">Live Monitoring</span>
+<h1 class="text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg text-on-background">What is happening right now?</h1>
+<p class="text-body-data font-body-data text-on-surface-variant mt-2">Live crowd conditions from the CCTV analysis pipeline.</p>
+<span class="text-label-caps font-label-caps text-data-mono mt-4">Updated 13:40:03</span>
+</section>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Left Column: Zones & Alerts (Mobile: Stacked first) -->
+<div class="flex flex-col gap-6 md:col-span-4 order-2 md:order-1">
+<!-- Zone Cards -->
+<div class="bg-red-50 rounded-xl border border-red-200 shadow-sm p-4 flex flex-col gap-stack-md zone-card risk-high hover:scale-105 hover:shadow-[0_0_20px_rgba(220,38,38,0.4)] transition-all duration-150" tabindex="0">
+<div class="flex justify-between items-start">
+<div>
+<span class="text-label-caps font-label-caps text-red-700/70">ZONE A</span>
+<h2 class="text-section-header font-section-header text-red-900">Main Entry</h2>
+</div>
+<span class="bg-red-100 text-red-700 border border-red-200 px-2 py-1 rounded text-label-caps font-label-caps">HIGH</span>
+</div>
+<div class="grid grid-cols-3 gap-2 mt-2">
+<div class="flex flex-col gap-stack-tight">
+<span class="text-label-caps font-label-caps text-red-700/70">People</span>
+<span class="text-metric-value font-metric-value text-red-900" title="data.zones[0].people_count">31</span>
+</div>
+<div class="flex flex-col gap-stack-tight">
+<span class="text-label-caps font-label-caps text-red-700/70">Density</span>
+<span class="text-metric-value font-metric-value text-red-900" title="data.zones[0].density">0.21</span>
+</div>
+<div class="flex flex-col gap-stack-tight">
+<span class="text-label-caps font-label-caps text-red-700/70">Trend</span>
+<span class="text-label-caps font-label-caps text-red-900 mt-1" title="data.zones[0].trend">SLOWLY_INCREASING</span>
+</div>
+</div>
+</div>
+<div class="bg-yellow-50 rounded-xl border border-yellow-200 shadow-sm p-4 flex flex-col gap-stack-md zone-card risk-medium hover:scale-105 hover:shadow-[0_0_20px_rgba(217,119,6,0.4)] transition-all duration-150" tabindex="0">
+<div class="flex justify-between items-start">
+<div>
+<span class="text-label-caps font-label-caps text-yellow-700/70">ZONE B</span>
+<h2 class="text-section-header font-section-header text-yellow-900">Central Atrium</h2>
+</div>
+<span class="bg-yellow-100 text-yellow-700 border border-yellow-200 px-2 py-1 rounded text-label-caps font-label-caps">MEDIUM</span>
+</div>
+<div class="grid grid-cols-3 gap-2 mt-2">
+<div class="flex flex-col gap-stack-tight">
+<span class="text-label-caps font-label-caps text-yellow-700/70">People</span>
+<span class="text-metric-value font-metric-value text-yellow-900" title="data.zones[1].people_count">35</span>
+</div>
+<div class="flex flex-col gap-stack-tight">
+<span class="text-label-caps font-label-caps text-yellow-700/70">Density</span>
+<span class="text-metric-value font-metric-value text-yellow-900" title="data.zones[1].density">0.23</span>
+</div>
+<div class="flex flex-col gap-stack-tight">
+<span class="text-label-caps font-label-caps text-yellow-700/70">Trend</span>
+<span class="text-label-caps font-label-caps text-yellow-900 mt-1" title="data.zones[1].trend">STABLE</span>
+</div>
+</div>
+</div>
+<div class="bg-green-50 rounded-xl border border-green-200 shadow-sm p-4 flex flex-col gap-stack-md zone-card risk-low hover:scale-105 hover:shadow-[0_0_20px_rgba(22,163,74,0.4)] transition-all duration-150" tabindex="0">
+<div class="flex justify-between items-start">
+<div>
+<span class="text-label-caps font-label-caps text-green-700/70">ZONE C</span>
+<h2 class="text-section-header font-section-header text-green-900">Exit Corridors</h2>
+</div>
+<span class="bg-green-100 text-green-700 border border-green-200 px-2 py-1 rounded text-label-caps font-label-caps">LOW</span>
+</div>
+<div class="grid grid-cols-3 gap-2 mt-2">
+<div class="flex flex-col gap-stack-tight">
+<span class="text-label-caps font-label-caps text-green-700/70">People</span>
+<span class="text-metric-value font-metric-value text-green-900" title="data.zones[2].people_count">14</span>
+</div>
+<div class="flex flex-col gap-stack-tight">
+<span class="text-label-caps font-label-caps text-green-700/70">Density</span>
+<span class="text-metric-value font-metric-value text-green-900" title="data.zones[2].density">0.09</span>
+</div>
+<div class="flex flex-col gap-stack-tight">
+<span class="text-label-caps font-label-caps text-green-700/70">Trend</span>
+<span class="text-label-caps font-label-caps text-green-900 mt-1" title="data.zones[2].trend">STABLE</span>
+</div>
+</div>
+</div>
+<!-- Active Alert -->
+<div class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-4 flex flex-col gap-4">
+<div class="flex justify-between items-start">
+<div>
+<span class="text-label-caps font-label-caps text-data-mono">RESPONSE SIGNAL</span>
+<h2 class="text-section-header font-section-header text-on-background">Active Alert</h2>
+</div>
+<div class="relative">
+<button class="p-2 rounded-full bg-red-100 hover:bg-red-200 transition-colors text-risk-high flex items-center justify-center relative z-10" id="alertBellBtn">
+<span class="material-symbols-outlined" id="alertBellIcon">notifications_active</span>
+</button>
+<div class="absolute inset-0 rounded-full bg-risk-high hidden z-0" id="alertPulse"></div>
+</div>
+</div>
+<div class="border border-red-200 p-4 rounded-lg flex flex-col gap-2 bg-[#fffaf0]">
+<h3 class="text-body-data font-body-data font-bold text-red-700">Unusual crowd condition detected</h3>
+<p class="text-label-caps font-label-caps text-red-600/70">HIGH • zone_a • 2.7s</p>
+<div class="flex flex-col gap-2 mt-2">
+<div class="bg-white p-3 rounded border border-red-100">
+<p class="text-body-data font-body-data text-on-surface text-sm font-semibold">1. Redirect incoming crowd</p>
+<p class="text-label-caps font-label-caps text-data-mono mt-1">Priority: HIGH</p>
+</div>
+<div class="bg-white p-3 rounded border border-red-100">
+<p class="text-body-data font-body-data text-on-surface text-sm font-semibold">2. Open an alternate exit if available</p>
+<p class="text-label-caps font-label-caps text-data-mono mt-1">Priority: HIGH</p>
+</div>
+<div class="bg-white p-3 rounded border border-red-100">
+<p class="text-body-data font-body-data text-on-surface text-sm font-semibold">3. Deploy additional crowd-control personnel</p>
+<p class="text-label-caps font-label-caps text-data-mono mt-1">Priority: HIGH</p>
+</div>
+</div>
+<button class="w-full py-3 mt-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors border border-red-700 text-label-caps font-label-caps shadow-sm">
+                            DEPLOY PERSONNEL
+                        </button>
+</div>
+</div>
+</div>
+<!-- Right Column: CCTV & Global Risk (Mobile: Stacked second) -->
+<div class="flex flex-col gap-6 md:col-span-8 order-1 md:order-2">
+<!-- CCTV -->
+<div class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm overflow-hidden flex flex-col">
+<div class="p-4 flex justify-between items-center border-b border-outline-variant bg-surface-container">
+<div>
+<span class="text-label-caps font-label-caps text-data-mono">CAMERA 01</span>
+<h2 class="text-section-header font-section-header text-on-background">Annotated CCTV</h2>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-risk-high animate-pulse"></span>
+<span class="text-label-caps font-label-caps text-risk-high">PROCESSING</span>
+</div>
+</div>
+<div class="relative h-64 md:h-96 w-full group bg-[#fdfcf0]"><!-- Simulated CCTV feed background -->
+<div class="absolute inset-0 bg-[#e8e6d1] mix-blend-multiply opacity-80"></div>
+<!-- Yellow tint overlay -->
+<div class="absolute inset-0 bg-yellow-200/20 pointer-events-none mix-blend-color"></div>
+<!-- Video Frame Border -->
+<div class="absolute inset-4 border border-outline-variant/50 pointer-events-none rounded"></div>
+<!-- Tracking Label -->
+<div class="absolute bottom-4 left-4 bg-white/90 border border-outline-variant/30 px-2 py-1 rounded shadow-sm z-10">
+    <span class="text-label-caps font-label-caps text-on-surface">YOLO + BYTETrack</span>
+</div>
+<!-- Risk Annotation -->
+<div class="absolute top-4 right-4 bg-yellow-100/90 border border-yellow-300 px-2 py-1 rounded shadow-sm backdrop-blur-sm z-10">
+    <span class="text-label-caps font-label-caps text-yellow-800 font-bold">RISK: <span title="data.overall.risk" class="">LOW</span></span>
+</div>
+<!-- Simulated tracking boxes -->
+<div class="absolute top-1/4 left-1/4 w-12 h-24 border-2 border-green-500/70 bg-green-500/10 rounded-sm animate-pulse"></div>
+<div class="absolute top-1/3 left-1/2 w-10 h-20 border-2 border-green-500/70 bg-green-500/10 rounded-sm animate-pulse" style="animation-delay: 0.5s;"></div></div>
+</div>
+<!-- Current Risk -->
+<div class="bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-6 flex flex-col gap-6">
+<div>
+<span class="text-label-caps font-label-caps text-data-mono">SITUATION</span>
+<h2 class="text-section-header font-section-header text-on-background">Current Risk</h2>
+</div>
+<div class="flex items-center justify-between border-b border-outline-variant pb-6">
+<div class="text-display-risk font-display-risk text-on-surface" title="data.overall.risk">
+                            LOW
+                        </div>
+<div class="flex flex-col items-end gap-1">
+<span class="text-body-data font-body-data text-on-surface-variant">Trend <span class="" title="data.overall.trend">SLOWLY_INCREASING</span></span>
+<span class="text-body-data font-body-data text-on-surface-variant">People detected: <strong class="text-on-surface font-metric-value" title="data.overall.people_count">80</strong></span>
+</div>
+</div>
+<div class="grid grid-cols-1 gap-4">
+<div class="flex justify-between items-center py-2 border-b border-outline-variant/50">
+<span class="text-body-data font-body-data text-data-mono">Average speed</span>
+<span class="text-metric-value font-metric-value text-on-surface" title="data.overall.average_speed">1.23</span>
+</div>
+<div class="flex justify-between items-center py-2 border-b border-outline-variant/50">
+<span class="text-body-data font-body-data text-data-mono">Highest-risk zone</span>
+<span class="text-label-caps font-label-caps text-on-surface text-base" title="data.overall.highest_risk_zone">ZONE A</span>
+</div>
+<div class="flex justify-between items-center py-2">
+<span class="text-body-data font-body-data text-data-mono">Alert</span>
+<span class="text-label-caps font-label-caps text-risk-high text-base" title="data.overall.alert_status">HIGH</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pt-2 pb-safe bg-surface border-t border-outline-variant shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-50 h-16">
+<button class="flex flex-col items-center justify-center text-primary bg-primary-container/30 rounded-xl px-4 py-1 scale-95 duration-150 ease-in-out">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">sensors</span>
+<span class="text-label-caps font-label-caps mt-1">Live</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-label-caps font-label-caps mt-1">Analysis</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">emergency_share</span>
+<span class="text-label-caps font-label-caps mt-1">Response</span>
+</button>
+</nav>
+<script>
+        // Zone Card interaction
+        const zoneCards = document.querySelectorAll('.zone-card');
+        zoneCards.forEach(card => {
+            card.addEventListener('click', () => {
+                zoneCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                setTimeout(() => {
+                    card.classList.remove('active');
+                }, 300);
+            });
+        });
+
+        // Alert Bell interaction
+        const alertBtn = document.getElementById('alertBellBtn');
+        const alertPulse = document.getElementById('alertPulse');
+        const alertBellIcon = document.getElementById('alertBellIcon');
+        
+        if(alertBtn && alertPulse && alertBellIcon) {
+            alertBtn.addEventListener('click', () => {
+                // Trigger animation
+                alertPulse.classList.remove('hidden');
+                alertPulse.classList.add('pulse-ring');
+                alertBellIcon.classList.add('shake');
+                
+                // Add pop effect to button itself
+                alertBtn.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    alertBtn.style.transform = 'scale(1)';
+                }, 150);
+                
+                // Remove pulse after a few seconds
+                setTimeout(() => {
+                    alertPulse.classList.remove('pulse-ring');
+                    alertPulse.classList.add('hidden');
+                    alertBellIcon.classList.remove('shake');
+                }, 2500);
+            });
+        }
+    </script>
+
+
+</body></html>
