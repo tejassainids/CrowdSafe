@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CrowdSafe - Rural Deployment</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet"
+>
+
+<link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap"
+    rel="stylesheet"
+>
+
+<script>
+tailwind.config = {
+    darkMode: "class",
+    theme: {
+        extend: {
+            colors: {
+                "surface-variant": "#f1f0e6",
+                "surface-container": "#f8f7ed",
+                "surface-container-high": "#f5f4ea",
+                "surface-container-highest": "#e5e4d9",
+                "surface-container-low": "#faf9ef",
+                "surface": "#fdfcf0",
+                "surface-elevated": "#ffffff",
+                "background": "#fdfcf0",
+                "primary": "#334155",
+                "primary-container": "#e2e8f0",
+                "on-background": "#0f172a",
+                "on-surface": "#0f172a",
+                "on-surface-variant": "#475569",
+                "outline": "#94a3b8",
+                "outline-variant": "#d1d5db",
+                "secondary": "#15803d",
+                "secondary-container": "#bbf7d0",
+                "risk-low": "#16a34a",
+                "risk-medium": "#d97706",
+                "risk-high": "#dc2626",
+                "error": "#dc2626",
+                "data-mono": "#475569"
+            },
+
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+
+            "spacing": {
+                "margin": "24px",
+                "container-max": "1440px",
+                "stack-md": "12px",
+                "stack-tight": "4px"
+            },
+
+            "fontFamily": {
+                "body-data": ["Inter"],
+                "section-header": ["Inter"],
+                "metric-value": ["JetBrains Mono"],
+                "label-caps": ["JetBrains Mono"]
+            },
+
+            "fontSize": {
+                "headline-lg": [
+                    "32px",
+                    {
+                        lineHeight: "40px",
+                        fontWeight: "700"
+                    }
+                ],
+
+                "headline-lg-mobile": [
+                    "24px",
+                    {
+                        lineHeight: "32px",
+                        fontWeight: "700"
+                    }
+                ],
+
+                "section-header": [
+                    "18px",
+                    {
+                        lineHeight: "24px",
+                        fontWeight: "600"
+                    }
+                ],
+
+                "body-data": [
+                    "16px",
+                    {
+                        lineHeight: "24px",
+                        fontWeight: "400"
+                    }
+                ],
+
+                "metric-value": [
+                    "20px",
+                    {
+                        lineHeight: "24px",
+                        fontWeight: "600"
+                    }
+                ],
+
+                "label-caps": [
+                    "12px",
+                    {
+                        lineHeight: "16px",
+                        letterSpacing: "0.1em",
+                        fontWeight: "700"
+                    }
+                ]
+            }
+        }
+    }
+};
+</script>
+
+<style>
+body {
+    background: #fdfcf0;
+    color: #0f172a;
+}
+
+.flow-card {
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+.flow-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+.sensor-node {
+    transition:
+        transform 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+.sensor-node:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    display: inline-block;
+}
+
+.status-online {
+    background: #16a34a;
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.10);
+}
+
+.status-offline {
+    background: #d97706;
+    box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.10);
+}
+
+.status-processing {
+    background: #334155;
+    box-shadow: 0 0 0 4px rgba(51, 65, 85, 0.10);
+}
+
+.flow-line {
+    height: 2px;
+    background: #cbd5e1;
+    position: relative;
+    overflow: hidden;
+}
+
+.flow-line::after {
+    content: "";
+    position: absolute;
+    left: -25%;
+    top: 0;
+    height: 100%;
+    width: 25%;
+    background: #334155;
+    animation: flow 1.6s linear infinite;
+}
+
+@keyframes flow {
+    from {
+        left: -25%;
+    }
+
+    to {
+        left: 100%;
+    }
+}
+
+.pulse {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 0.65;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+.map-zone {
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+.map-zone:hover {
+    transform: scale(1.02);
+}
+
+.zone-low {
+    background: rgba(22, 163, 74, 0.12);
+    border-color: rgba(22, 163, 74, 0.45);
+}
+
+.zone-medium {
+    background: rgba(217, 119, 6, 0.13);
+    border-color: rgba(217, 119, 6, 0.45);
+}
+
+.zone-high {
+    background: rgba(220, 38, 38, 0.13);
+    border-color: rgba(220, 38, 38, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flow-card,
+    .sensor-node,
+    .map-zone {
+        transition: none;
+    }
+
+    .flow-card:hover,
+    .sensor-node:hover,
+    .map-zone:hover {
+        transform: none;
+    }
+
+    .flow-line::after,
+    .pulse {
+        animation: none;
+    }
+}
+</style>
+</head>
+
+<body class="antialiased min-h-screen flex flex-col pb-20 md:pb-0">
+
+<!-- HEADER -->
+<header class="bg-surface shadow-sm border-b border-outline-variant flex justify-between items-center w-full px-margin py-4 fixed top-0 z-50">
+
+    <div class="flex items-center gap-2 text-primary">
+
+        <span
+            class="material-symbols-outlined"
+            style="font-variation-settings: 'FILL' 1;"
+        >
+            security
+        </span>
+
+        <span class="text-headline-lg-mobile font-black tracking-tight text-on-background">
+            CrowdSafe
+        </span>
+
+    </div>
+
+    <div class="hidden md:flex gap-6">
+
+        <a
+            class="text-on-surface-variant hover:text-on-surface transition-colors text-label-caps font-label-caps py-1"
+            href="index.html"
+        >
+            LIVE
+        </a>
+
+        <a
+            class="text-on-surface-variant hover:text-on-surface transition-colors text-label-caps font-label-caps py-1"
+            href="analysis.html"
+        >
+            ANALYSIS
+        </a>
+
+        <a
+            class="text-on-surface-variant hover:text-on-surface transition-colors text-label-caps font-label-caps py-1"
+            href="response.html"
+        >
+            RESPONSE
+        </a>
+
+        <a
+            class="text-primary border-b-2 border-primary text-label-caps font-label-caps py-1"
+            href="rural.html"
+        >
+            RURAL MODE
+        </a>
+
+    </div>
+
+    <div class="md:hidden text-primary">
+
+        <span
+            class="material-symbols-outlined"
+            style="font-variation-settings: 'FILL' 1;"
+        >
+            router
+        </span>
+
+    </div>
+
+</header>
+
+
+<!-- MAIN -->
+<main class="flex-1 mt-[72px] px-margin py-6 max-w-container-max mx-auto w-full flex flex-col gap-6">
+
+    <!-- PAGE HEADER -->
+    <section class="flex flex-col gap-stack-tight">
+
+        <span class="text-label-caps font-label-caps text-data-mono uppercase">
+            Rural / Low-Infrastructure Deployment
+        </span>
+
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+
+            <div>
+
+                <h1 class="text-headline-lg-mobile md:text-headline-lg font-black text-on-background">
+                    CrowdSafe Rural Mode
+                </h1>
+
+                <p class="text-body-data text-on-surface-variant mt-2 max-w-3xl">
+                    A low-connectivity deployment model using portable sensors,
+                    edge computing and long-range communication for rural mass gatherings.
+                </p>
+
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+
+                <div class="flex items-center gap-2 px-3 py-2 rounded-xl border border-outline-variant bg-surface-elevated">
+
+                    <span id="internetDot" class="status-dot status-offline"></span>
+
+                    <span id="internetStatus" class="text-label-caps text-data-mono">
+                        INTERNET OFFLINE
+                    </span>
+
+                </div>
+
+                <button
+                    id="toggleInternet"
+                    onclick="toggleInternet()"
+                    class="px-4 py-2 rounded-xl bg-primary text-white text-label-caps hover:bg-slate-800 transition-colors"
+                >
+                    Toggle Connectivity
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RURAL MODE STATUS -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+        <div class="flow-card bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5">
+
+            <span class="text-label-caps text-data-mono">
+                PROCESSING
+            </span>
+
+            <div class="flex items-center gap-3 mt-3">
+
+                <span class="status-dot status-processing pulse"></span>
+
+                <span class="text-lg font-bold text-on-background">
+                    EDGE ACTIVE
+                </span>
+
+            </div>
+
+            <p class="text-sm text-on-surface-variant mt-2">
+                Crowd analysis is running locally at the event site.
+            </p>
+
+        </div>
+
+
+        <div class="flow-card bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5">
+
+            <span class="text-label-caps text-data-mono">
+                COMMUNICATION
+            </span>
+
+            <div class="flex items-center gap-3 mt-3">
+
+                <span
+                    id="loraDot"
+                    class="status-dot status-online"
+                ></span>
+
+                <span
+                    id="loraStatus"
+                    class="text-lg font-bold text-on-background"
+                >
+                    LORA READY
+                </span>
+
+            </div>
+
+            <p class="text-sm text-on-surface-variant mt-2">
+                Lightweight telemetry can be transmitted without cellular internet.
+            </p>
+
+        </div>
+
+
+        <div class="flow-card bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-5">
+
+            <span class="text-label-caps text-data-mono">
+                OPERATION
+            </span>
+
+            <div class="flex items-center gap-3 mt-3">
+
+                <span class="status-dot status-processing"></span>
+
+                <span class="text-lg font-bold text-on-background">
+                    LOCAL-FIRST
+                </span>
+
+            </div>
+
+            <p class="text-sm text-on-surface-variant mt-2">
+                Core monitoring continues even when the central cloud is unavailable.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- SENSOR TO EDGE PIPELINE -->
+    <section class="flow-card bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-6">
+
+        <div class="flex flex-col gap-1 mb-6">
+
+            <span class="text-label-caps text-data-mono">
+                DEPLOYMENT ARCHITECTURE
+            </span>
+
+            <h2 class="text-section-header text-on-background">
+                Portable Sensors → Edge Computer
+            </h2>
+
+            <p class="text-sm text-on-surface-variant">
+                Sensors collect local crowd information and send it to the nearby edge node for processing.
+            </p>
+
+        </div>
+
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+            <!-- Camera -->
+            <div class="sensor-node rounded-xl border border-outline-variant bg-surface-container p-5">
+
+                <div class="flex items-center justify-between">
+
+                    <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+
+                        <span class="material-symbols-outlined">
+                            videocam
+                        </span>
+
+                    </div>
+
+                    <span class="text-label-caps text-risk-low">
+                        ACTIVE
+                    </span>
+
+                </div>
+
+                <h3 class="font-bold text-on-background mt-4">
+                    Portable Camera
+                </h3>
+
+                <p class="text-sm text-on-surface-variant mt-1">
+                    Provides video frames for YOLO detection and person tracking.
+                </p>
+
+            </div>
+
+
+            <!-- Radar -->
+            <div class="sensor-node rounded-xl border border-outline-variant bg-surface-container p-5">
+
+                <div class="flex items-center justify-between">
+
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+
+                        <span class="material-symbols-outlined">
+                            radar
+                        </span>
+
+                    </div>
+
+                    <span class="text-label-caps text-risk-low">
+                        OPTIONAL
+                    </span>
+
+                </div>
+
+                <h3 class="font-bold text-on-background mt-4">
+                    mmWave Radar
+                </h3>
+
+                <p class="text-sm text-on-surface-variant mt-1">
+                    Adds distance, direction and movement information for crowd sensing.
+                </p>
+
+            </div>
+
+
+            <!-- GPS -->
+            <div class="sensor-node rounded-xl border border-outline-variant bg-surface-container p-5">
+
+                <div class="flex items-center justify-between">
+
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+
+                        <span class="material-symbols-outlined">
+                            location_on
+                        </span>
+
+                    </div>
+
+                    <span class="text-label-caps text-risk-low">
+                        ACTIVE
+                    </span>
+
+                </div>
+
+                <h3 class="font-bold text-on-background mt-4">
+                    GPS / GNSS
+                </h3>
+
+                <p class="text-sm text-on-surface-variant mt-1">
+                    Records the position of each portable sensing node on the venue map.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="flex items-center gap-3 mt-6">
+
+            <div class="flex-1 flow-line"></div>
+
+            <span class="text-label-caps text-data-mono">
+                LOCAL DATA
+            </span>
+
+            <div class="flex-1 flow-line"></div>
+
+        </div>
+
+
+        <!-- Edge -->
+        <div class="mt-6 rounded-xl border-2 border-slate-300 bg-slate-100 p-6">
+
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+
+                <div class="flex items-start gap-4">
+
+                    <div class="w-14 h-14 rounded-xl bg-slate-800 text-white flex items-center justify-center shrink-0">
+
+                        <span
+                            class="material-symbols-outlined"
+                            style="font-variation-settings:'FILL' 1;"
+                        >
+                            memory
+                        </span>
+
+                    </div>
+
+                    <div>
+
+                        <span class="text-label-caps text-data-mono">
+                            EDGE COMPUTER
+                        </span>
+
+                        <h3 class="text-xl font-extrabold text-on-background mt-1">
+                            Jetson Edge Node
+                        </h3>
+
+                        <p class="text-sm text-on-surface-variant mt-1">
+                            Local processing unit running the CrowdSafe analytics pipeline.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+
+                    <div class="rounded-lg bg-white border border-outline-variant px-3 py-2">
+                        <span class="text-label-caps text-data-mono">
+                            YOLO
+                        </span>
+                        <div class="text-sm font-bold text-on-background mt-1">
+                            Detection
+                        </div>
+                    </div>
+
+                    <div class="rounded-lg bg-white border border-outline-variant px-3 py-2">
+                        <span class="text-label-caps text-data-mono">
+                            TRACKING
+                        </span>
+                        <div class="text-sm font-bold text-on-background mt-1">
+                            Movement
+                        </div>
+                    </div>
+
+                    <div class="rounded-lg bg-white border border-outline-variant px-3 py-2">
+                        <span class="text-label-caps text-data-mono">
+                            RISK
+                        </span>
+                        <div class="text-sm font-bold text-on-background mt-1">
+                            Analysis
+                        </div>
+                    </div>
+
+                    <div class="rounded-lg bg-white border border-outline-variant px-3 py-2">
+                        <span class="text-label-caps text-data-mono">
+                            PREDICT
+                        </span>
+                        <div class="text-sm font-bold text-on-background mt-1">
+                            Forecast
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- LOCAL PROCESSING FLOW -->
+    <section class="flow-card bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-6">
+
+        <div class="mb-6">
+
+            <span class="text-label-caps text-data-mono">
+                LOCAL PROCESSING
+            </span>
+
+            <h2 class="text-section-header text-on-background mt-1">
+                What happens at the event site?
+            </h2>
+
+        </div>
+
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+
+            <div class="rounded-xl border border-outline-variant bg-surface-container p-4">
+
+                <span class="text-label-caps text-data-mono">
+                    01
+                </span>
+
+                <h3 class="font-bold text-on-background mt-3">
+                    Detect
+                </h3>
+
+                <p class="text-sm text-on-surface-variant mt-1">
+                    YOLO identifies people in camera frames.
+                </p>
+
+            </div>
+
+
+            <div class="rounded-xl border border-outline-variant bg-surface-container p-4">
+
+                <span class="text-label-caps text-data-mono">
+                    02
+                </span>
+
+                <h3 class="font-bold text-on-background mt-3">
+                    Track
+                </h3>
+
+                <p class="text-sm text-on-surface-variant mt-1">
+                    Tracking follows movement across frames.
+                </p>
+
+            </div>
+
+
+            <div class="rounded-xl border border-outline-variant bg-surface-container p-4">
+
+                <span class="text-label-caps text-data-mono">
+                    03
+                </span>
+
+                <h3 class="font-bold text-on-background mt-3">
+                    Analyze
+                </h3>
+
+                <p class="text-sm text-on-surface-variant mt-1">
+                    Count, density and flow are calculated by zone.
+                </p>
+
+            </div>
+
+
+            <div class="rounded-xl border border-outline-variant bg-surface-container p-4">
+
+                <span class="text-label-caps text-data-mono">
+                    04
+                </span>
+
+                <h3 class="font-bold text-on-background mt-3">
+                    Predict
+                </h3>
+
+                <p class="text-sm text-on-surface-variant mt-1">
+                    Risk and crowd trends are evaluated locally.
+                </p>
+
+            </div>
+
+
+            <div class="rounded-xl border border-outline-variant bg-surface-container p-4">
+
+                <span class="text-label-caps text-data-mono">
+                    05
+                </span>
+
+                <h3 class="font-bold text-on-background mt-3">
+                    Act
+                </h3>
+
+                <p class="text-sm text-on-surface-variant mt-1">
+                    Interventions are generated before conditions worsen.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RURAL MAP + LIVE STATUS -->
+    <section class="grid grid-cols-1 lg:grid-cols-7 gap-6">
+
+        <!-- Map -->
+        <div class="flow-card lg:col-span-4 bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-6">
+
+            <div class="flex items-start justify-between gap-3 mb-5">
+
+                <div>
+
+                    <span class="text-label-caps text-data-mono">
+                        RURAL EVENT MAP
+                    </span>
+
+                    <h2 class="text-section-header text-on-background mt-1">
+                        Mela / Jatra Venue
+                    </h2>
+
+                </div>
+
+                <span class="text-label-caps text-data-mono">
+                    SATELLITE / GIS
+                </span>
+
+            </div>
+
+
+            <div class="relative h-[360px] rounded-xl border border-outline-variant bg-[#eef0e5] overflow-hidden">
+
+                <!-- Roads -->
+                <div class="absolute left-[7%] right-[7%] top-[47%] h-[7px] bg-slate-300 rounded-full"></div>
+
+                <div class="absolute top-[8%] bottom-[8%] left-[47%] w-[7px] bg-slate-300 rounded-full"></div>
+
+                <div class="absolute w-[7px] h-[180px] bg-slate-200 rounded-full rotate-[28deg] left-[67%] top-[34%]"></div>
+
+                <!-- Zone A -->
+                <div
+                    class="map-zone zone-low absolute left-[8%] top-[13%] w-[36%] h-[29%] rounded-xl border-2 p-4"
+                >
+                    <span class="text-label-caps font-label-caps text-green-800">
+                        ZONE A
+                    </span>
+
+                    <div class="text-sm font-bold text-green-900 mt-2">
+                        Entry Area
+                    </div>
+
+                    <div class="text-xs text-green-800 mt-1">
+                        42 people
+                    </div>
+                </div>
+
+
+                <!-- Zone B -->
+                <div
+                    class="map-zone zone-medium absolute right-[8%] top-[12%] w-[36%] h-[30%] rounded-xl border-2 p-4"
+                >
+                    <span class="text-label-caps font-label-caps text-amber-800">
+                        ZONE B
+                    </span>
+
+                    <div class="text-sm font-bold text-amber-900 mt-2">
+                        Gathering Area
+                    </div>
+
+                    <div class="text-xs text-amber-800 mt-1">
+                        87 people
+                    </div>
+                </div>
+
+
+                <!-- Zone C -->
+                <div
+                    class="map-zone zone-high absolute left-[28%] bottom-[10%] w-[44%] h-[29%] rounded-xl border-2 p-4"
+                >
+                    <span class="text-label-caps font-label-caps text-red-800">
+                        ZONE C
+                    </span>
+
+                    <div class="text-sm font-bold text-red-900 mt-2">
+                        Exit Corridor
+                    </div>
+
+                    <div class="text-xs text-red-800 mt-1">
+                        121 people
+                    </div>
+                </div>
+
+
+                <!-- Entry -->
+                <div class="absolute left-[3%] top-[51%] -translate-y-1/2 bg-slate-800 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                    ENTRY
+                </div>
+
+                <!-- Exit -->
+                <div class="absolute right-[3%] top-[51%] -translate-y-1/2 bg-slate-800 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                    EXIT
+                </div>
+
+
+                <!-- Sensor markers -->
+                <div class="absolute left-[35%] top-[31%] w-8 h-8 rounded-full bg-white border-2 border-slate-600 flex items-center justify-center shadow-sm">
+                    <span class="material-symbols-outlined text-[18px] text-slate-700">
+                        videocam
+                    </span>
+                </div>
+
+                <div class="absolute right-[28%] top-[33%] w-8 h-8 rounded-full bg-white border-2 border-blue-600 flex items-center justify-center shadow-sm">
+                    <span class="material-symbols-outlined text-[18px] text-blue-700">
+                        radar
+                    </span>
+                </div>
+
+                <div class="absolute left-[49%] bottom-[30%] w-8 h-8 rounded-full bg-white border-2 border-emerald-600 flex items-center justify-center shadow-sm">
+                    <span class="material-symbols-outlined text-[18px] text-emerald-700">
+                        location_on
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Live metrics -->
+        <div class="flow-card lg:col-span-3 bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-6">
+
+            <div class="mb-5">
+
+                <span class="text-label-caps text-data-mono">
+                    LOCAL CROWD STATE
+                </span>
+
+                <h2 class="text-section-header text-on-background mt-1">
+                    Edge-generated metrics
+                </h2>
+
+            </div>
+
+
+            <div class="grid grid-cols-2 gap-3">
+
+                <div class="rounded-xl border border-outline-variant bg-surface-container p-4">
+
+                    <span class="text-label-caps text-data-mono">
+                        PEOPLE
+                    </span>
+
+                    <div class="text-2xl font-bold text-on-background mt-2">
+                        250
+                    </div>
+
+                </div>
+
+
+                <div class="rounded-xl border border-outline-variant bg-surface-container p-4">
+
+                    <span class="text-label-caps text-data-mono">
+                        CONFIDENCE
+                    </span>
+
+                    <div class="text-2xl font-bold text-on-background mt-2">
+                        78.0%
+                    </div>
+
+                </div>
+
+
+                <div class="rounded-xl border border-outline-variant bg-surface-container p-4">
+
+                    <span class="text-label-caps text-data-mono">
+                        RISK
+                    </span>
+
+                    <div class="text-2xl font-bold text-risk-high mt-2">
+                        HIGH
+                    </div>
+
+                </div>
+
+
+                <div class="rounded-xl border border-outline-variant bg-surface-container p-4">
+
+                    <span class="text-label-caps text-data-mono">
+                        TREND
+                    </span>
+
+                    <div class="text-2xl font-bold text-risk-medium mt-2">
+                        RISING
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="mt-5 rounded-xl border border-red-200 bg-red-50 p-4">
+
+                <span class="text-label-caps text-red-700">
+                    RECOMMENDED ACTION
+                </span>
+
+                <h3 class="font-bold text-red-900 mt-2">
+                    Redirect incoming crowd
+                </h3>
+
+                <p class="text-sm text-red-800 mt-1">
+                    Zone C is showing elevated accumulation near the exit corridor.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- COMMUNICATION -->
+    <section class="flow-card bg-surface-elevated rounded-xl border border-outline-variant shadow-sm p-6">
+
+        <div class="flex flex-col gap-1 mb-6">
+
+            <span class="text-label-caps text-data-mono">
+                LONG-RANGE COMMUNICATION
+            </span>
+
+            <h2 class="text-section-header text-on-background">
+                Edge → LoRa → CrowdSafe
+            </h2>
+
+            <p class="text-sm text-on-surface-variant">
+                Only lightweight telemetry is transmitted. Raw video stays at the edge.
+            </p>
+
+        </div>
+
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch">
+
+            <div class="rounded-xl border border-outline-variant bg-surface-container p-5">
+
+                <span class="text-label-caps text-data-mono">
+                    01
+                </span>
+
+                <div class="flex items-center gap-3 mt-3">
+
+                    <div class="w-10 h-10 rounded-lg bg-slate-800 text-white flex items-center justify-center">
+                        <span class="material-symbols-outlined">
+                            memory
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-on-background">
+                            Jetson Edge
+                        </h3>
+
+                        <p class="text-xs text-on-surface-variant">
+                            Processes locally
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="rounded-xl border border-outline-variant bg-surface-container p-5">
+
+                <span class="text-label-caps text-data-mono">
+                    02
+                </span>
+
+                <div class="flex items-center gap-3 mt-3">
+
+                    <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
+                        <span class="material-symbols-outlined">
+                            wifi_tethering
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-on-background">
+                            LoRa
+                        </h3>
+
+                        <p class="text-xs text-on-surface-variant">
+                            Long-range telemetry
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="rounded-xl border border-outline-variant bg-surface-container p-5">
+
+                <span class="text-label-caps text-data-mono">
+                    03
+                </span>
+
+                <div class="flex items-center gap-3 mt-3">
+
+                    <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
+                        <span class="material-symbols-outlined">
+                            router
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-on-background">
+                            Gateway
+                        </h3>
+
+                        <p class="text-xs text-on-surface-variant">
+                            Receives telemetry
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="rounded-xl border border-outline-variant bg-surface-container p-5">
+
+                <span class="text-label-caps text-data-mono">
+                    04
+                </span>
+
+                <div class="flex items-center gap-3 mt-3">
+
+                    <div class="w-10 h-10 rounded-lg bg-green-50 text-green-700 flex items-center justify-center">
+                        <span class="material-symbols-outlined">
+                            cloud_upload
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-on-background">
+                            CrowdSafe API
+                        </h3>
+
+                        <p class="text-xs text-on-surface-variant">
+                            Sync when connected
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="mt-6 rounded-xl border border-outline-variant bg-slate-950 p-5 overflow-x-auto">
+
+            <div class="text-xs text-slate-400 mb-3">
+                Example lightweight telemetry packet
+            </div>
+
+            <pre class="text-sm text-slate-100 font-mono leading-6">{
+  "zone": "zone_c",
+  "people": 103,
+  "density": "HIGH",
+  "trend": "RISING",
+  "risk": "HIGH",
+  "confidence": 78.0
+}</pre>
+
+        </div>
+
+    </section>
+
+
+    <!-- OFFLINE MODE -->
+    <section class="flow-card rounded-xl border border-amber-200 bg-amber-50 p-6">
+
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+
+            <div>
+
+                <span class="text-label-caps text-amber-700">
+                    OFFLINE-FIRST OPERATION
+                </span>
+
+                <h2 class="text-xl font-bold text-amber-950 mt-1">
+                    Internet connectivity is optional for local safety decisions.
+                </h2>
+
+                <p class="text-sm text-amber-900/80 mt-2 max-w-3xl">
+                    Crowd detection, risk analysis, prediction and interventions
+                    continue on the edge. When connectivity returns, summarized
+                    event data can synchronize with the central CrowdSafe backend.
+                </p>
+
+            </div>
+
+            <div
+                id="offlineBadge"
+                class="px-4 py-3 rounded-xl bg-white border border-amber-200 text-center"
+            >
+
+                <div class="text-label-caps text-amber-700">
+                    CURRENT MODE
+                </div>
+
+                <div
+                    id="modeText"
+                    class="text-lg font-bold text-amber-950 mt-1"
+                >
+                    OFFLINE LOCAL
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <section class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 py-2">
+
+        <p class="text-xs text-on-surface-variant">
+            CrowdSafe Rural Mode • Prototype architecture for low-infrastructure deployments
+        </p>
+
+        <a
+            href="response.html"
+            class="inline-flex items-center gap-2 text-label-caps text-primary hover:text-slate-700 transition-colors"
+        >
+            Open Response Center
+            <span>→</span>
+        </a>
+
+    </section>
+
+</main>
+
+
+<script>
+let internetAvailable = false;
+
+function toggleInternet() {
+    internetAvailable =
+        !internetAvailable;
+
+    const dot =
+        document.getElementById(
+            "internetDot"
+        );
+
+    const status =
+        document.getElementById(
+            "internetStatus"
+        );
+
+    const mode =
+        document.getElementById(
+            "modeText"
+        );
+
+    const button =
+        document.getElementById(
+            "toggleInternet"
+        );
+
+    const loraStatus =
+        document.getElementById(
+            "loraStatus"
+        );
+
+    const loraDot =
+        document.getElementById(
+            "loraDot"
+        );
+
+    if (internetAvailable) {
+
+        dot.className =
+            "status-dot status-online";
+
+        status.textContent =
+            "INTERNET CONNECTED";
+
+        mode.textContent =
+            "CONNECTED + LOCAL";
+
+        button.textContent =
+            "Switch Offline";
+
+        loraStatus.textContent =
+            "LORA READY";
+
+        loraDot.className =
+            "status-dot status-online";
+
+    } else {
+
+        dot.className =
+            "status-dot status-offline";
+
+        status.textContent =
+            "INTERNET OFFLINE";
+
+        mode.textContent =
+            "OFFLINE LOCAL";
+
+        button.textContent =
+            "Restore Internet";
+
+        loraStatus.textContent =
+            "LORA READY";
+
+        loraDot.className =
+            "status-dot status-online";
+    }
+}
+</script>
+
+</body>
+</html>
